@@ -34,7 +34,7 @@ def build(out,version=None):
     controls['control']=((control+'Installed-Size: '+str(installed)+'\n').encode(),0o644)
     body=tar_bytes({'debian-binary':(b'2.0\n',0o644),'control.tar.gz':(tar_bytes(controls),0o644),'data.tar.gz':(tar_bytes(data),0o644)})
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
-    path=out/('modbus-schoolbell_'+current+'_all.ipk');path.write_bytes(body)
+    path=out/('schoolbell_'+current+'_all.ipk');path.write_bytes(body)
     print('Built:',path,'payload bytes:',installed);return path
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--out',default='out');p.add_argument('--version');a=p.parse_args();build(a.out,a.version)

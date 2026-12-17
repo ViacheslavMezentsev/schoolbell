@@ -58,7 +58,7 @@ jobs:
         with:
           name: schoolbell-candidate
           if-no-files-found: error
-          path: out/modbus-schoolbell_*.ipk
+          path: out/schoolbell_*.ipk
   ci-gate:
     if: always()
     needs: [changes, docs, runtime, web, package]

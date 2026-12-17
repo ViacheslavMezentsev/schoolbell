@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(prefix='schoolbell-clock-') as tmp:
     info=tarfile.TarInfo(name);info.size=len(body);info.mode=0o644;t.addfile(info,io.BytesIO(body))
   return gzip.compress(b.getvalue(), mtime=0)
  control=b'Package: modbus-schoolbell-clock\nVersion: 1.0.0\nArchitecture: mipsel_24kc\nDepends: libc, libgcc1, liblua5.1.5\nSection: sound\nPriority: optional\nDescription: Schoolbell Lua 5.1 clock observation and durable reference storage.\n No clock-setting or NTP configuration operations.\n'
- target=a.out/'modbus-schoolbell-clock_1.0.0_mipsel_24kc.ipk'
+ target=a.out/'schoolbell-clock_1.0.0_mipsel_24kc.ipk'
  payload={'usr/lib/lua/schoolbell/clock_linux.so':data}
  payload.update({name: body for name, (body, _) in package_files('native').items()})
  target.write_bytes(archive({'debian-binary':b'2.0\n','control.tar.gz':archive({'control':control}),'data.tar.gz':archive(payload)}))

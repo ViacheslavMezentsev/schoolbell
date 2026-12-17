@@ -8,8 +8,10 @@
 
 ```sh
 python3 scripts/build-schoolbell-clock.py --cc /path/to/mipsel-openwrt-linux-musl-gcc --include /path/to/lua51/include --out out/native
-python3 scripts/build-schoolbell-bundle.py --schoolbell out/modbus-schoolbell_5.1.28_all.ipk --native out/native/modbus-schoolbell-clock_1.0.0_mipsel_24kc.ipk --cache out/offline-cache --out out/release
+python3 scripts/build-schoolbell-bundle.py --schoolbell out/schoolbell_5.1.128_all.ipk --native out/native/schoolbell-clock_1.0.0_mipsel_24kc.ipk --cache out/offline-cache --out out/release
 ```
+
+Внешние имена новых IPK не содержат устаревший префикс modbus-. Внутренние идентификаторы Package пока остаются modbus-schoolbell и modbus-schoolbell-clock: установленное устройство обновляется без второго пакета и потери настроек. Уже выпущенный ZIP 5.1.127 сохраняет прежние имена и поддерживается мастером.
 
 В cache заранее нужны IPK из packaging/offline/openwrt-19.07.9-mipsel_24kc.json.
 Только явный --download разрешает загрузку недостающих файлов с downloads.openwrt.org;

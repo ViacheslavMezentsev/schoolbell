@@ -22,7 +22,7 @@ jobs:
       - name: Build package ZIP
         run: |
           python3 scripts/build-schoolbell-release.py --bundle out/release-target/bundle --out out/release-packages
-          cp out/release-target/script/modbus-schoolbell_*_all.ipk out/release-packages/
+          cp out/release-target/script/schoolbell_*_all.ipk out/release-packages/
           cp out/release-target/build-provenance.json out/release-packages/target-build.json
       - uses: actions/upload-artifact@v4
         with:

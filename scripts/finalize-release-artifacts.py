@@ -47,8 +47,8 @@ def finalize(directory):
         raise ValueError('Wizard too old')
     if wizard['source_commit']!=package['assembly_commit']:
         raise ValueError('Different assembly commits')
-    ipk='modbus-schoolbell_'+package['version']+'_all.ipk'
     app=[r for r in package['packages'] if r['name']=='modbus-schoolbell']
+    ipk=app[0].get('file','modbus-schoolbell_'+package['version']+'_all.ipk').split('/')[-1] if len(app)==1 else ''
     if len(app)!=1 or hashlib.sha256((directory/ipk).read_bytes()).hexdigest()!=app[0]['sha256']:
         raise ValueError('Standalone IPK differs from ZIP package')
     paths=wizards+packages+[directory/ipk, directory/'target-build.json']

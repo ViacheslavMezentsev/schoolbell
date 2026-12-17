@@ -17,7 +17,7 @@ sample = (media / 'test.mp3').read_bytes()
 source_sample = root / 'packaging/openwrt/package/usr/share/modbus-schoolbell/melodies/test.mp3'
 assert source_sample.read_bytes() == sample, 'package source differs from pinned sample'
 out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'out'
-packages = list(out.glob('modbus-schoolbell_*.ipk'))
+packages = list(out.glob('modbus-schoolbell_*.ipk')) + list(out.glob('schoolbell_*.ipk'))
 assert packages, 'schoolbell IPK missing'
 from schoolbell_ipk import read, check_directories
 from license_materials import verify_package

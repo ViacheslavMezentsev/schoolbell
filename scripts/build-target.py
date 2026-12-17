@@ -79,14 +79,14 @@ def main():
         result.mkdir()
         run('python3', ROOT / 'scripts/build-schoolbell.py', '--out', result / 'script')
         run('python3', ROOT / 'scripts/build-schoolbell-clock.py', '--cc', cc, '--include', lua / 'src', '--out', result / 'native')
-        package = next((result / 'script').glob('modbus-schoolbell_*_all.ipk'))
+        package = next((result / 'script').glob('schoolbell_*_all.ipk'))
         command = ['python3', ROOT / 'scripts/build-schoolbell-bundle.py', '--schoolbell', package,
-                   '--native', result / 'native/modbus-schoolbell-clock_1.0.0_mipsel_24kc.ipk',
+                   '--native', result / 'native/schoolbell-clock_1.0.0_mipsel_24kc.ipk',
                    '--cache', args.dependencies.resolve(), '--out', result / 'bundle']
         if args.download:
             command.append('--download')
         run(*command)
-        native = read(result / 'native/modbus-schoolbell-clock_1.0.0_mipsel_24kc.ipk')[2]
+        native = read(result / 'native/schoolbell-clock_1.0.0_mipsel_24kc.ipk')[2]
         so = work / 'clock_linux.so'
         so.write_bytes(native['usr/lib/lua/schoolbell/clock_linux.so'][0])
         readelf = toolchain / 'bin/mipsel-openwrt-linux-musl-readelf'

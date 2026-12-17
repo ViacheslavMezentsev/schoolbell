@@ -21,7 +21,7 @@ class Pair(unittest.TestCase):
         (self.p/'target-build.json').write_text('{}')
         self.write()
     def write(self,corrupt=False):
-        for name,doc in [('schoolbell-setup-wizard-v0.3.0-windows-x86_64.zip',self.w),('schoolbell-v5.1.127-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip',self.b)]:
+        for name,doc in [('schoolbell-setup-wizard-v0.3.0-windows-x86_64.zip',self.w),('schoolbell-v'+self.b['version']+'-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip',self.b)]:
             data=json.dumps(doc).encode();sha=hashlib.sha256(data).hexdigest()
             with zipfile.ZipFile(self.p/name,'w') as z:
                 z.writestr('root/manifest.json',data)
@@ -34,6 +34,14 @@ class Pair(unittest.TestCase):
         self.assertEqual(len((self.p/'SHA256SUMS').read_text().splitlines()),8)
         for name in m.VERIFICATION:
             self.assertEqual((self.p/name).read_bytes(),(ROOT/'packaging/release'/name).read_bytes())
+    def test_new_external_ipk_name(self):
+        (self.p/'modbus-schoolbell_5.1.127_all.ipk').rename(self.p/'schoolbell_5.1.128_all.ipk')
+        (self.p/'schoolbell-v5.1.127-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip').unlink()
+        self.b['version']='5.1.128'
+        self.b['packages'][0]['file']='schoolbell_5.1.128_all.ipk'
+        self.write()
+        m.finalize(self.p)
+        self.assertIn('schoolbell_5.1.128_all.ipk',(self.p/'SHA256SUMS').read_text())
     def test_wrong_commit(self):
         self.w['source_commit']='b'*40;self.write()
         with self.assertRaisesRegex(ValueError,'commits'):m.finalize(self.p)

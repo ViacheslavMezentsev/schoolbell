@@ -8,8 +8,10 @@ tests do not build the MIPS package. Use the target OpenWrt musl toolchain:
 
 ```sh
 python3 scripts/build-schoolbell-clock.py --cc /path/to/mipsel-openwrt-linux-musl-gcc --include /path/to/lua51/include --out out/native
-python3 scripts/build-schoolbell-bundle.py --schoolbell out/modbus-schoolbell_5.1.28_all.ipk --native out/native/modbus-schoolbell-clock_1.0.0_mipsel_24kc.ipk --cache out/offline-cache --out out/release
+python3 scripts/build-schoolbell-bundle.py --schoolbell out/schoolbell_5.1.128_all.ipk --native out/native/schoolbell-clock_1.0.0_mipsel_24kc.ipk --cache out/offline-cache --out out/release
 ```
+
+The public filenames omit the historical modbus- prefix. IPK Package identities remain modbus-schoolbell and modbus-schoolbell-clock so existing devices upgrade without a second package or loss of settings. The released 5.1.127 ZIP keeps its original filenames and remains supported by the wizard.
 
 Prepopulate cache with pinned IPKs from packaging/offline/openwrt-19.07.9-mipsel_24kc.json.
 Only explicit --download fetches missing packages, verifying length and SHA-256.
