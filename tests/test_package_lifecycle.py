@@ -29,6 +29,10 @@ with tempfile.TemporaryDirectory(prefix='schoolbell-package-') as tmp:
             p=target/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data);p.chmod(mode)
         # Only procd is replaced; its operations are recorded, not performed.
         p=target/'etc/init.d/schoolbell-auto'
+        guard=target/'etc/init.d/schoolbell-wifi-boot'
+        if guard.exists():
+            assert os.access(guard,os.X_OK)
+            guard.write_text('#!/bin/sh\ncase "$1" in enable|disable|release) exit 0;; *) exit 1;; esac\n')
         p.write_text('#!/bin/sh\nprintf "%s\\n" "$1" >> "'+str(base/'service.log')+'"\n');p.chmod(0o755)
     shim=base/'shim.lua'
     shim.write_text(r"""
@@ -59,6 +63,8 @@ arg={action};dofile(root..'/usr/sbin/schoolbell-package.lua')
     tools=base/'bin';tools.mkdir()
     (tools/'stat').write_text('#!/bin/sh\necho forbidden-stat >&2\nexit 127\n');(tools/'stat').chmod(0o755)
     (tools/'lua').write_text('#!/bin/sh\nexec lua5.1 "$@"\n');(tools/'lua').chmod(0o755)
+    # The host hook test verifies invocation; global sync on WSL may block on unrelated mounts.
+    (tools/'sync').write_text('#!/bin/sh\necho sync >> "'+str(base/'sync.log')+'"\n');(tools/'sync').chmod(0o755)
     preload=base/'nixio.lua';preload.write_text("local H=require('schoolbell.media_fs_host');package.loaded['nixio.fs']={lstat=function(p)local s=H.stat(p);if s then s.modedec=tonumber(string.format('%o',s.mode))end;return s end}")
     def hook(name,good=True,offline=False):
         p=base/name;p.write_text(translate(hooks[name][0].decode()))
@@ -79,6 +85,7 @@ arg={action};dofile(root..'/usr/sbin/schoolbell-package.lua')
     (target/'etc/modbus-schoolbell').mkdir(mode=0o755) # Existing public parent; private data child is required.
     hook('preinst');unpack(files);helpers();hook('postinst');lua('disabled')
     assert (base/'service.log').read_text().splitlines()==['enable','start']
+    assert (base/'sync.log').exists(), 'hooks must call sync'
     assert not ours.exists() and other.read_text()=='unrelated cache'
     print('PASS package bytecode invalidated; unrelated LuCI modules retained')
     print('PASS fresh package, offline hooks, disabled startup')

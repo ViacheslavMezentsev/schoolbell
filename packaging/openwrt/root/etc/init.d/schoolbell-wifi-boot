@@ -1,0 +1,27 @@
+#!/bin/sh /etc/rc.common
+# TC-237: keep radio0 down before S20network reads wireless. Never commit.
+START=19
+EXTRA_COMMANDS="release"
+marker=/var/run/schoolbell-wifi-boot
+option=wireless.radio0.disabled
+
+boot() {
+    case "$(cat /tmp/sysinfo/board_name)" in
+        tplink,tl-mr3020-v3|tplink_tl-mr3020-v3) ;;
+        *) return 0 ;;
+    esac
+    [ "$(uci -q get wireless.radio0)" = wifi-device ] || return 0
+    [ "$(uci -q get "$option")" != 1 ] || return 0
+    [ -z "$(uci -q changes wireless)" ] || return 1
+    umask 077
+    uci -q set "$option=1" || return 1
+    uci -q changes wireless > "$marker"
+}
+
+release() {
+    [ -s "$marker" ] || return 0
+    # Do not revert another writer's pending edits.
+    [ "$(uci -q changes wireless)" = "$(cat "$marker")" ] || return 1
+    uci -q revert "$option" || return 1
+    rm -f "$marker"
+}

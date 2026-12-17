@@ -35,6 +35,9 @@ lua5.1 tests/test_timezone.lua
 
 lua5.1 tests/test_controls.lua
 lua5.1 tests/test_device_identity.lua
+lua5.1 tests/test_wifi_switch.lua
+lua5.1 tests/test_wifi_settings.lua
+lua5.1 tests/test_wifi_config.lua
 
 TZ=UTC lua5.1 tests/test_automatic.lua
 TZ=Europe/Berlin lua5.1 tests/test_automatic.lua

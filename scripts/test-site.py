@@ -25,7 +25,16 @@ for path,page in pages.items():
   if target.is_dir():target=target/'index.html'
   assert target.is_file(),(path,link)
   if u.fragment and target.suffix=='.html':assert unquote(u.fragment) in pages[target].ids,(path,link)
+# The device keeps an offline one-click power recovery checklist; Pages has anchors.
+device=(root/'ui/root/usr/lib/lua/luci/view/schoolbell_test.htm').read_text()
+assert 'id="problem-open"' in device and 'id="power-recovery-title"' in device
+for name in ('guide.html','guide.en.html'):
+ assert 'after-power-loss' in pages[out/name].ids
+ assert 'wifi-access' in pages[out/name].ids
 home=(out/'index.html').read_text()
+assert 'id="power-recovery-title"' in home
+assert 'id="wifi-settings"' in home and 'data-wifi=""' in home and 'assets/wifi.js' in home
+assert 'id="wifi-settings"' in device and 'data-wifi="<%=pcdata(wifi_url)%>"' in device
 for required in ['page-tabs','simulator-panel','demo-migrate','feedback-build','portable']:
  assert required in home,required
 assert not (out/'schoolbell').exists(),'No nested duplicate demo or project landing page'

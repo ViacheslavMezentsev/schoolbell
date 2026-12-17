@@ -1,0 +1,15 @@
+#!/usr/bin/lua
+-- Privileged, stdin-only Wi-Fi configuration used after a verified package install.
+package.path='/usr/share/schoolbell-editor/lua/?.lua;'..package.path
+local raw=io.stdin:read(1025)
+if not raw or #raw>1024 then io.stderr:write('WIFI_SETUP_FAILED:input\n');os.exit(1) end
+local ok,request=pcall(require('luci.jsonc').parse,raw)
+if not ok or type(request)~='table' or request.enabled~='true' or type(request.ssid)~='string' or type(request.password)~='string' then
+ io.stderr:write('WIFI_SETUP_FAILED:input\n');os.exit(1)
+end
+local applied,result=pcall(require('schoolbell.wifi_settings').configure,request)
+raw=string.rep(' ',#raw);request.password=nil
+if not applied or type(result)~='table' or not result.ok then
+ io.stderr:write('WIFI_SETUP_FAILED:'..(applied and result.code or 'apply')..'\n');os.exit(1)
+end
+io.stdout:write('WIFI_APPLIED\n')

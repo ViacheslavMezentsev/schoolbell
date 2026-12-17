@@ -10,6 +10,7 @@ function index()
     entry({"admin","schoolbell","media"},call("media")).leaf=true
     entry({"admin","schoolbell","automatic"},call("automatic")).leaf=true
     entry({"admin","schoolbell","network"},call("network_settings")).leaf=true
+    entry({"admin","schoolbell","wifi"},call("wifi_settings")).leaf=true
     entry({"admin","schoolbell","controls"},call("controls")).leaf=true
     entry({"admin","schoolbell","manual"},call("manual")).leaf=true
     entry({"admin","schoolbell","metrics"},call("metrics")).leaf=true
@@ -173,6 +174,24 @@ function network_settings()
  editor();local enabled=h.formvalue('enabled');if enabled~='true' and enabled~='false' then respond({ok=false,code='invalid'});return end
  local m=require('schoolbell.network_status');local r=m.save(enabled=='true',h.formvalue('host'));r.network=m.snapshot();respond(r)
 end
+function wifi_settings()
+ local h=require('luci.http');local d=require('luci.dispatcher')
+ local method=h.getenv('REQUEST_METHOD')
+ if method~='GET' and method~='POST' then h.status(405,'Method Not Allowed');return end
+ if not d.context.authsession or not d.context.authuser then h.status(401,'Unauthorized');return end
+ if method=='POST' then
+  local size=tonumber(h.getenv('CONTENT_LENGTH'))
+  if not size or size<1 or size>512 or not (h.getenv('CONTENT_TYPE') or ''):match('^application/x%-www%-form%-urlencoded') then h.status(413,'Unsupported request');return end
+  if not d.test_post_security() then return end
+ end
+ editor();local m=require('schoolbell.wifi_settings')
+ if method=='GET' then respond(m.snapshot());return end
+ local action=h.formvalue('action')
+ if action=='reveal' then respond(m.snapshot(nil,true));return end
+ if action~='configure' then respond({ok=false,code='invalid'});return end
+ local result=m.configure({enabled=h.formvalue('enabled'),ssid=h.formvalue('ssid'),password=h.formvalue('password')})
+ respond(result)
+end
 function controls()
  local h=require('luci.http');local method=h.getenv('REQUEST_METHOD');local value,volume,confirm
  if method~='GET' then
@@ -306,6 +325,7 @@ function page()
         trust_url=d.build_url('admin','schoolbell','clock-trust'),
         automatic_url=d.build_url('admin','schoolbell','automatic'),
         network_url=d.build_url('admin','schoolbell','network'),
+        wifi_url=d.build_url('admin','schoolbell','wifi'),
         controls_url=d.build_url('admin','schoolbell','controls'),
         system_url=d.build_url('admin','schoolbell','system'),
         manual_url=d.build_url('admin','schoolbell','manual'),

@@ -286,3 +286,19 @@ details[open]>.settings-summary>.settings-brief{display:none}
 /* Keep list navigation together and expose keyboard focus in both themes. */
 summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(max-width:480px){.schedule-pages{display:grid;grid-template-columns:repeat(4,48px);gap:8px}.schedule-pages>span{grid-column:1/-1;justify-self:start}}
+
+.power-recovery{margin:18px 0;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--row-alt)}.power-recovery h3{margin:0 0 8px}.power-recovery ol{margin:8px 0;padding-left:1.5em}.power-recovery li{margin:6px 0}.power-recovery p{margin:10px 0 0}
+
+#wifi-current-wrap{border:1px solid var(--border);border-radius:9px;padding:12px;margin:12px 0;max-width:520px}#wifi-current-password{width:100%;box-sizing:border-box}#wifi-current-wrap button{margin-top:10px}
+
+#wifi-password-toggle{display:inline-grid;place-items:center;min-width:48px;min-height:48px;padding:7px}#wifi-password-toggle .wifi-eye-slash{display:none}#wifi-password-toggle[aria-pressed=true] .wifi-eye-slash{display:inline}
+
+.wifi-password-entry{display:flex;align-items:flex-end;gap:8px;flex:1;min-width:min(100%,300px)}.wifi-password-entry label{min-width:0;flex:1;margin:0}#wifi-password-toggle{align-self:flex-end;flex:none}
+
+#panel-sound #wifi-settings .wifi-credentials{display:flex;flex-direction:column;align-items:stretch;gap:16px;max-width:560px}
+#panel-sound #wifi-settings .wifi-credentials label{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;max-width:none;margin:0}
+#panel-sound #wifi-settings .wifi-credentials input{width:100%;min-width:0}
+#panel-sound #wifi-settings .wifi-password-entry{display:flex;align-items:flex-end;min-width:0;gap:8px}
+#panel-sound #wifi-settings #wifi-password-toggle{align-self:flex-end;height:48px;width:48px;flex:none}
+
+#wifi-mac{color:var(--muted)}

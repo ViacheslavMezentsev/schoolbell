@@ -16,4 +16,10 @@ start_service() {
     procd_set_param stdout 0
     procd_set_param stderr 1
     procd_close_instance
+    procd_open_instance wifi
+    procd_set_param command /usr/bin/lua /usr/sbin/schoolbell-wifi
+    procd_set_param respawn 3600 5 3
+    procd_set_param stdout 0
+    procd_set_param stderr 1
+    procd_close_instance
 }

@@ -181,16 +181,32 @@ credentials are not cloned. If the response is lost, «Проверить сос
 use «Продолжить прерванное восстановление» when offered. Do not blindly repeat the
 import or delete service files yourself.
 
-## 10. After power loss
+## 10. After a power outage
 
-Do not assume correct time survives without RTC/external synchronization; the saved
-calendar cannot tell the current date. After power-on inspect time/TZ, plan and media.
-Confirm correct time, then explicitly enable the saved plan. Downtime bells are skipped.
+The short checklist is one click away under **Troubleshooting** in the device
+interface, including when Internet is unavailable. The
+[Pages guide](https://viacheslavmezentsev.github.io/schoolbell/guide.en.html#after-power-loss)
+has the same steps when the site is reachable.
 
-With the gate enabled, even a same-boot service restart needs renewed confirmation.
-With explicit bypass, a service restart in the same boot/TZ may resume future bells
-of an enabled plan. A new boot or TZ mismatch still blocks it. Install/update/downgrade/
-restore leave bells off. Unattended recovery after power loss is not yet promised.
+1. Wait for Shkolnik to boot and sign in. If Wi‑Fi is unavailable, connect a
+   computer by cable, using a USB–Ethernet adapter if needed.
+2. Compare the date and local time in Metrics with a phone or computer. If
+   incorrect, first check the phone/computer clock, then open Settings → Date
+   and time. Set time from browser, confirm, refresh and compare again.
+3. Check that the intended plan is applied and sound is allowed. If no plan is
+   applied, apply the saved plan in Settings.
+4. Press Automatic bells in the header and wait for Enabled. If it fails, leave
+   bells off and open Troubleshooting and Journal.
+
+Missed bells are not replayed. Without an RTC or external synchronisation, time
+may be wrong after a full power outage. Boot is recorded in the journal.
+
+With clock enforcement enabled, even a service restart within the same boot
+requires renewed confirmation. With enforcement explicitly disabled, a service
+restart in the same boot/timezone can preserve the previously enabled plan;
+a new boot or timezone mismatch still blocks it. Installation, upgrade, rollback
+and restore leave automatic bells off. Unattended recovery after power loss is
+not supported yet.
 
 ## 11. Troubleshooting
 
@@ -263,7 +279,7 @@ In Melodies, + above the table opens the add form. The `*` button on a user melo
 
 To rename a user melody, select `*`, edit the title and select ✓ Save title without choosing an MP3. Automatic bells must be off. The file and schedule references remain unchanged. To replace the audio, choose an MP3 and use the separate upload button.
 
-Below Audio, the header shows the physical switch position and current device IP. Position updates on the next poll, usually within 15–16 seconds; it does not mean that the corresponding network profile is applied. The display does not change network settings.
+Below Audio, the header shows the physical switch position and current device IP. Position updates on the next poll, usually within 15–16 seconds; it does not mean that the corresponding network profile is applied. On MR3020 v3, AP permits only Wi-Fi already configured and enabled in OpenWrt. WISP and 3G/4G turn the radio off; Ethernet remains available. An unreadable switch also turns Wi-Fi off. Settings → Wi-Fi access lets you set the network name and password and enable or disable Wi-Fi in AP. The expanded section also shows the device LAN MAC used for the Schoolbell-XXXX suffix; this is not the access point BSSID. Its collapsed heading shows the SSID and actual radio state on the right; the values refresh while the page is open. On first enable, Schoolbell generates a random WPA2 password if you leave the field blank and shows it after saving; you can reveal it again later. You may enter the KEY printed on the router label yourself; software cannot read it from the case. The configuration is saved on the router without opening LuCI. The switch does not rewrite saved network settings. During normal startup the radio waits for the switch check. This is a software control.
 
 The blue bar below the audio row shows saved volume, not signal level; mute does not change its fill.
 

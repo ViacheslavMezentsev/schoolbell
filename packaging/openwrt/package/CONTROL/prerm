@@ -15,6 +15,10 @@ assert(st.type=='dir' and (mode==448 or (path=='/etc/modbus-schoolbell' and mode
 LUA
 done
 # Disable startup before stopping; even a failed upgrade stays stopped after reboot.
+if [ -x /etc/init.d/schoolbell-wifi-boot ]; then
+    /etc/init.d/schoolbell-wifi-boot release
+    /etc/init.d/schoolbell-wifi-boot disable
+fi
 if [ -x /etc/init.d/schoolbell-auto ]; then
     /etc/init.d/schoolbell-auto disable
     /etc/init.d/schoolbell-auto stop

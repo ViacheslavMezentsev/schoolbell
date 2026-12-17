@@ -7,5 +7,6 @@ for file in /tmp/luci-modulecache/7363686F6F6C62656C6C2E* /tmp/luci-modulecache/
 done
 rm -f /tmp/luci-indexcache /tmp/luci-indexcache.*.json
 /usr/sbin/schoolbell-package finish
+/etc/init.d/schoolbell-wifi-boot enable
 /etc/init.d/schoolbell-auto enable
 /etc/init.d/schoolbell-auto start

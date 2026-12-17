@@ -1,0 +1,13 @@
+#!/usr/bin/lua
+package.path='/usr/share/schoolbell-editor/lua/?.lua;'..package.path
+local policy=require('schoolbell.wifi_switch')
+local gated=io.open('/var/run/schoolbell-wifi-boot','r')
+if gated then gated:close() end
+local tick=policy.controller({boot_guard=gated~=nil})
+local n=require('nixio')
+while true do
+ local ok,result=pcall(tick)
+ if not ok then io.stderr:write('schoolbell wifi: '..tostring(result)..'\n')
+ elseif result==false then io.stderr:write('schoolbell wifi: command failed\n') end
+ n.nanosleep(policy.interval,0)
+end
