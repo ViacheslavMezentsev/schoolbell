@@ -2,3 +2,5 @@
 tools/setup/vendor/*.html -text -diff
 tools/setup/vendor/*.zip -text -diff
 tools/setup/vendor/photos/** -text -diff
+tests/fixtures/release-signature/SHA256SUMS* -text
+tests/fixtures/release-signature/SHA256SUMS.sig whitespace=cr-at-eol

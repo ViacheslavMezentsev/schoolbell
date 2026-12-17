@@ -18,7 +18,7 @@ OPENWRT_SHA = 'e621da95d07d25102b1016a28400122f5c92bce9830d5cc061323e306b6204fa'
 WORKERS = ('network_worker.py network_snapshot.ps1 network_helper.ps1 NetworkHelperCore.ps1 '
            'network_elevate.py flash_worker.py FlashHelperCore.ps1 HelperJob.cs worker_job.py '
            'package_worker.py session_lock.py operation_protocol.py fresh_install.py '
-           'device_backup.py zip_worker.py wizard-version.txt').split()
+           'device_backup.py zip_worker.py release_worker.py wizard-version.txt').split()
 SOURCES = {name: GUI/name for name in WORKERS}
 SOURCES.update({name: ROOT/'tools/setup'/name for name in ('network_plan.py','firmware.py','tftp_server.py')})
 SOURCES.update({'zip-runtime/'+name: ROOT/'packaging/release'/name for name in ('install.py','plan.py')})

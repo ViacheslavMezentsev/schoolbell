@@ -72,6 +72,7 @@ try {
  Copy-Item (Join-Path $PSScriptRoot 'fresh_install.py') $out -Force
  Copy-Item (Join-Path $PSScriptRoot 'device_backup.py') $out -Force
  Copy-Item (Join-Path $PSScriptRoot 'zip_worker.py') $out -Force
+ Copy-Item (Join-Path $PSScriptRoot 'release_worker.py') $out -Force
  Copy-Item (Join-Path $PSScriptRoot 'wizard-version.txt') $out -Force
  $zipRuntime=Join-Path $out 'zip-runtime'
  New-Item -ItemType Directory -Force $zipRuntime | Out-Null

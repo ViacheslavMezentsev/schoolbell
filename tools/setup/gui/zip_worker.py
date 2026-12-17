@@ -173,6 +173,22 @@ def install_rows(rows, installed):
     return [r for r in rows if r['name'] in ('modbus-schoolbell','modbus-schoolbell-clock') or r['name'] not in installed]
 
 
+def apply_wifi(remote, release, ssid, password):
+    # The secret is supplied through the worker environment and SSH stdin only.
+    # Never include it in the command, an exception, receipt or log.
+    if version(release)<(5,1,128):
+        raise ValueError('Для настройки Wi-Fi через мастер нужен комплект 5.1.128 или новее.')
+    if not isinstance(ssid,str) or len(ssid.encode('utf8'))>32 or any(ord(c)<32 or ord(c)==127 for c in ssid):
+        raise ValueError('Имя Wi-Fi должно содержать не более 32 байт без управляющих символов.')
+    if password and (not 8<=len(password)<=63 or any(ord(c)<33 or ord(c)>126 for c in password)):
+        raise ValueError('Пароль Wi-Fi: 8–63 печатных символа без пробелов.')
+    request=json.dumps({'enabled':'true','ssid':ssid,'password':password},ensure_ascii=False).encode('utf8')
+    if len(request)>1024: raise ValueError('Настройки Wi-Fi слишком длинные.')
+    result=remote('/usr/sbin/schoolbell-wifi-config',input=request,stdout=-1)
+    if not result.stdout or result.stdout.strip().splitlines()[-1]!=b'WIFI_APPLIED':
+        raise ValueError('Не удалось подтвердить настройку Wi-Fi.')
+    return True
+
 def run_retry(args, root=None, route_check=None, transport=None, trust=None, emit=print):
     import io
     import shlex
@@ -180,6 +196,9 @@ def run_retry(args, root=None, route_check=None, transport=None, trust=None, emi
     import tarfile
     import uuid
     state=Path(args.session);root=Path(root or HERE)
+    wifi_requested=os.environ.pop('SCHOOLBELL_WIFI_REQUESTED','')=='1'
+    wifi_ssid=os.environ.pop('SCHOOLBELL_WIFI_SSID','')
+    wifi_password=os.environ.pop('SCHOOLBELL_WIFI_PASSWORD','')
     route_check=route_check or legacy.route
     inspect(args.zip,(root/'wizard-version.txt').read_text().strip())
     route_check(args.source,args.index)
@@ -206,6 +225,15 @@ def run_retry(args, root=None, route_check=None, transport=None, trust=None, emi
         emit('OpenWrt доступна. Проверка необязательна; можно установить комплект, в том числе поверх существующего.')
         return 'ready'
     if args.action!='install': raise ValueError('Unsupported repeatable action')
+    if wifi_requested:
+        selected_version=inspect(args.zip,(root/'wizard-version.txt').read_text().strip())['version']
+        if version(selected_version)<(5,1,128):
+            raise ValueError('Для настройки Wi-Fi через мастер нужен комплект 5.1.128 или новее.')
+        # Validate before any package write.
+        if len(wifi_ssid.encode('utf8'))>32 or any(ord(c)<32 or ord(c)==127 for c in wifi_ssid):
+            raise ValueError('Имя Wi-Fi должно содержать не более 32 байт без управляющих символов.')
+        if wifi_password and (not 8<=len(wifi_password)<=63 or any(ord(c)<33 or ord(c)>126 for c in wifi_password)):
+            raise ValueError('Пароль Wi-Fi: 8–63 печатных символа без пробелов.')
     # A fresh immutable attempt directory preserves every old log, backup and marker.
     attempt=state/'attempts'/uuid.uuid4().hex;attempt.mkdir(parents=True)
     raw=transaction.zip_bytes(args.zip);(attempt/'bundle.zip').write_bytes(raw)
@@ -237,7 +265,14 @@ done
     (attempt/'write-started').write_text('Explicit installation attempt; failure permits a new attempt.\n')
     result=remote(command,input=archive.getvalue(),stdout=subprocess.PIPE)
     emit(result.stdout.decode('utf8',errors='replace'))
-    transaction.write_json(attempt/'verified.json',dict(version=doc['version'],bundle_sha256=hashlib.sha256(raw).hexdigest()))
+    if wifi_requested:
+        try:
+            apply_wifi(remote,doc['version'],wifi_ssid,wifi_password)
+            emit('WI-FI VERIFIED. Точка доступа настроена; она включается только в положении AP. Пароль не записан в журнал мастера.')
+        except Exception:
+            emit('Пакеты установлены, но настройка Wi-Fi не подтверждена. Откройте Школьник или повторите установку.')
+            raise
+    transaction.write_json(attempt/'verified.json',dict(version=doc['version'],bundle_sha256=hashlib.sha256(raw).hexdigest(),wifi_applied=wifi_requested))
     emit('INSTALL VERIFIED. Школьник '+doc['version']+' установлен; службы работают, автозвонки выключены.')
     return 'done'
 

@@ -29,7 +29,7 @@ ApplicationWindow {
   background: Rectangle { radius: 8; color: control.highlighted ? theme.accent : control.down || control.hovered ? theme.soft : theme.panel; border.color: control.visualFocus ? theme.accent : theme.border; border.width: control.visualFocus ? 3 : 1 }
  }
 
- readonly property bool operationBusy:realBackend.busy || firmwareBackend.busy
+ readonly property bool operationBusy:realBackend.busy || firmwareBackend.busy || releaseBackend.busy
  property string route:"home"
  function navigate(next) {
   if(app.operationBusy || ["home","openwrt","packages","recovery"].indexOf(next)<0)return;
@@ -87,7 +87,7 @@ ApplicationWindow {
     Item {Layout.fillWidth:true}
     ActionButton {text:"Продолжить работу";onClicked:stopConfirm.close()}
     ActionButton {objectName:"stop-route-accept";text:"Остановить";contentItem:Text{text:parent.text;font:parent.font;color:theme.danger;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
-     onClicked:{stopConfirm.close();if(firmwareBackend.busy)firmwareBackend.requestStop();else if(realBackend.busy)realBackend.requestStop();else app.navigate("home")}
+     onClicked:{stopConfirm.close();if(firmwareBackend.busy)firmwareBackend.requestStop();else if(realBackend.busy)realBackend.requestStop();else if(releaseBackend.busy)releaseBackend.cancel();else app.navigate("home")}
     }
    }
   }

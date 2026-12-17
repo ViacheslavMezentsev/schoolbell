@@ -35,10 +35,22 @@ Item {
   signal sessionReset()
   function refreshConnections() {}
   function connectionLabel(ip,index) {return ip}
+  function suggestedWifiSsid(index) {return index===1?"Schoolbell-06C8":""}
   property string copiedReport:""
   function copyReport(){copiedReport=report}
   property string received: ""
-  function start(action, source, adapter, secret) { received=secret; stage=action==="prepare"?"ready":"done" }
+  property var wifiCall:({})
+  function start(action, source, adapter, secret, trustHost, wifiRequested, wifiSsid, wifiPassword) { received=secret; wifiCall={requested:wifiRequested,ssid:wifiSsid,password:wifiPassword}; stage=action==="prepare"?"ready":"done" }
+ }
+ QtObject {
+  id:releaseBackend
+  property bool busy:false
+  property var releases:[]
+  property var cached:[]
+  property string readyPath:""
+  property string message:""
+  property double progress:-1
+  function cancel(){busy=false}
  }
  QtObject {
   id:firmwareBackend
@@ -131,6 +143,33 @@ Item {
    button.clicked();dialog.accepted();dialog.close();compare(firmwareBackend.helperAction,"flash")
    firmwareBackend.busy=true;firmwareBackend.canFlash=false;verify(!button.enabled);window.navigate("home");compare(window.route,"openwrt")
    firmwareBackend.busy=false;firmwareBackend.canFlash=false;window.destroy()
+  }
+  function test_connection_suggests_only_into_empty_ssid() {
+   pane.visible=true;pane.helpVisible=false;realBackend.busy=false
+   realBackend.connections=[{source:"192.0.2.2",index:1,label:"USB Ethernet"}]
+   let picker=findChild(pane,"connection-picker"),ssid=findChild(pane,"wifi-ssid")
+   ssid.text="";picker.currentIndex=0;picker.activated(0)
+   compare(ssid.text,"Schoolbell-06C8")
+   ssid.text="Custom-school";picker.activated(0)
+   compare(ssid.text,"Custom-school")
+   ssid.text=""
+  }
+  function test_wifi_fields_only_for_new_bundle() {
+   pane.visible=true;pane.helpVisible=false;realBackend.busy=false
+   let option=findChild(pane,"wifi-provision"),ssid=findChild(pane,"wifi-ssid"),key=findChild(pane,"wifi-password")
+   realBackend.bundleVersion="5.1.127";verify(!option.enabled)
+   verify(findChild(pane,"wifi-version-hint").text.indexOf("Сейчас выбран Школьник 5.1.127")>=0)
+   realBackend.bundleVersion="5.1.128";verify(option.enabled)
+   option.checked=true;verify(ssid.visible);verify(key.visible)
+   ssid.text="Schoolbell-test";key.text="exampleKEY123"
+   pane.selectedSource="192.0.2.2";pane.selectedIndex=1;realBackend.bundlePath="fixture.zip"
+   findChild(pane,"router-password").text="root-test"
+   findChild(pane,"install-button").clicked()
+   let dialog=findChild(pane,"install-confirm");verify(dialog.visible);dialog.accepted();dialog.close()
+   compare(realBackend.wifiCall.requested,true);compare(realBackend.wifiCall.ssid,"Schoolbell-test")
+   compare(realBackend.wifiCall.password,"exampleKEY123")
+   compare(realBackend.report.indexOf("exampleKEY123"),-1)
+   key.clear();findChild(pane,"router-password").clear();option.checked=false
   }
   function test_old_state_never_blocks_install() {
    pane.visible=true;pane.helpVisible=false;realBackend.busy=false

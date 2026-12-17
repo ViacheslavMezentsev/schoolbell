@@ -62,7 +62,7 @@ def validate(root):
     manifest=json.loads((root/'payload.json').read_text(encoding='utf-8-sig'))
     for name in ('package','rollback'):
         row=manifest[name]
-        if not re.fullmatch(r'modbus-schoolbell_[0-9]+\.[0-9]+\.[0-9]+_all\.ipk',row['file']): raise ValueError('Invalid package name')
+        if not re.fullmatch(r'(?:modbus-)?schoolbell_[0-9]+\.[0-9]+\.[0-9]+_all\.ipk',row['file']): raise ValueError('Invalid package name')
         if digest(root/row['file'])!=row['sha256']: raise ValueError('Package checksum mismatch')
     return manifest
 
@@ -80,7 +80,7 @@ def run_core(args):
         # Verify the saved operation, even after the application bundle was rebuilt.
         manifest=json.loads(receipt.read_text())['manifest']
         for row in manifest.values():
-            if not re.fullmatch(r'modbus-schoolbell_[0-9]+\.[0-9]+\.[0-9]+_all\.ipk',row['file']):
+            if not re.fullmatch(r'(?:modbus-)?schoolbell_[0-9]+\.[0-9]+\.[0-9]+_all\.ipk',row['file']):
                 raise ValueError('Invalid saved package name')
     elif args.action!='backup':
         manifest=validate(root)

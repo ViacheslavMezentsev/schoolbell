@@ -94,10 +94,10 @@ public:
   connect(&eventTimer,&QTimer::timeout,this,[this]{readEvent();emit changed();});
   process.setProcessChannelMode(QProcess::MergedChannels);
   connect(&process,&QProcess::readyReadStandardOutput,this,[this]{ auto bytes=process.readAllStandardOutput();output+=QString::fromUtf8(bytes);QFile log(folder+"/operation.log");if(log.open(QIODevice::Append))log.write(bytes);emit changed(); });
-  connect(&process,&QProcess::errorOccurred,this,[this](QProcess::ProcessError error){ if(error==QProcess::FailedToStart){eventTimer.stop();password.fill(QChar(0));password.clear();passwordServer.close();state=writeStarted()?"uncertain":"error";zipReady=false;output+="\nCannot start packaged worker: "+process.errorString();emit changed();} });
+  connect(&process,&QProcess::errorOccurred,this,[this](QProcess::ProcessError error){ if(error==QProcess::FailedToStart){eventTimer.stop();password.fill(QChar(0));password.clear();passwordServer.close();process.setProcessEnvironment(QProcessEnvironment::systemEnvironment());state=writeStarted()?"uncertain":"error";zipReady=false;output+="\nCannot start packaged worker: "+process.errorString();emit changed();} });
   connect(&process,qOverload<int,QProcess::ExitStatus>(&QProcess::finished),this,[this](int code,QProcess::ExitStatus status){
    eventTimer.stop();readEvent(true);
-   password.fill(QChar(0));password.clear();passwordServer.close();
+   password.fill(QChar(0));password.clear();passwordServer.close();process.setProcessEnvironment(QProcessEnvironment::systemEnvironment());
    auto result=lastEvent.value("value").toString();
    if(!protocolInvalid && code==0 && status==QProcess::NormalExit && lastEvent.value("kind").toString()=="completed") {
     if(activeAction=="new-session") {state="idle";source.clear();index=0;zipFile.clear();zipVersion.clear();zipReady=false;refreshBundles();emit sessionReset();}
@@ -210,6 +210,21 @@ public:
  }
  QVariantList connections() const {return choices;}
  Q_INVOKABLE void copyReport() {if(!output.isEmpty())QGuiApplication::clipboard()->setText(output);}
+ Q_INVOKABLE QString suggestedWifiSsid(int adapter) const {
+#ifdef Q_OS_WIN
+  if(adapter<1)return {};
+  MIB_IPNET_ROW2 row{};
+  row.InterfaceIndex=ULONG(adapter);
+  row.Address.Ipv4.sin_family=AF_INET;
+  row.Address.Ipv4.sin_addr.S_un.S_addr=htonl(QHostAddress("192.168.1.1").toIPv4Address());
+  if(GetIpNetEntry2(&row)!=NO_ERROR || (row.State!=NlnsReachable && row.State!=NlnsPermanent) || row.PhysicalAddressLength!=6)return {};
+  const auto suffix=QByteArray(reinterpret_cast<const char*>(row.PhysicalAddress+4),2).toHex().toUpper();
+  return QStringLiteral("Schoolbell-")+QString::fromLatin1(suffix);
+#else
+  Q_UNUSED(adapter);
+  return {};
+#endif
+ }
  Q_INVOKABLE QString connectionLabel(QString ip,int adapter) const {
   for(const auto &item:choices){const auto row=item.toMap();if(row.value("source").toString()==ip && row.value("index").toInt()==adapter)return row.value("label").toString();}
   return ip;
@@ -260,7 +275,7 @@ public:
  QString stage() const {return state;}
  QString report() const {return output;}
  QString session() const {return folder;}
- Q_INVOKABLE void start(QString action,QString ip,int adapter,QString secret, bool trustHost=false) {
+ Q_INVOKABLE void start(QString action,QString ip,int adapter,QString secret, bool trustHost, bool wifiRequested, QString wifiSsid, QString wifiPassword) {
   if(busy() || (action!="prepare" && action!="install" && action!="verify" && action!="backup")) return;
   if(action!="backup" && zipFile.isEmpty())return;
   if(secret.isEmpty() || secret.contains('\n') || secret.contains('\r')) return;
@@ -275,6 +290,12 @@ public:
   env.insert("SSH_ASKPASS",QCoreApplication::applicationFilePath());
   env.insert("SSH_ASKPASS_REQUIRE","force");env.insert("SCHOOLBELL_PASSWORD_PIPE",pipe);env.insert("DISPLAY","schoolbell-setup");
   env.insert("SCHOOLBELL_ASKPASS","1");env.insert("PYTHONIOENCODING","utf-8");
+  if(action=="install" && wifiRequested) {
+   env.insert("SCHOOLBELL_WIFI_REQUESTED","1");
+   env.insert("SCHOOLBELL_WIFI_SSID",wifiSsid);
+   env.insert("SCHOOLBELL_WIFI_PASSWORD",wifiPassword);
+  }
+  wifiPassword.fill(QChar(0));wifiPassword.clear();
   process.setProcessEnvironment(env);
   process.setWorkingDirectory(base);
   output+="\n--- "+action+" ---\n";state=action;

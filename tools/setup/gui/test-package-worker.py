@@ -47,6 +47,13 @@ class WorkerTests(unittest.TestCase):
    if self.version!='5.1.127':raise subprocess.CalledProcessError(1,argv)
    result=b'GUI_RESULT_VERIFIED\n'
   return SimpleNamespace(stdout=result)
+ def test_new_external_ipk_name(self):
+  old=self.root/self.manifest['package']['file']
+  new=self.root/'schoolbell_5.1.127_all.ipk'
+  old.rename(new)
+  self.manifest['package']['file']=new.name
+  (self.root/'payload.json').write_text(json.dumps(self.manifest))
+  self.assertEqual(w.validate(self.root)['package']['file'],new.name)
  def test_dispatch_refuses_embedded_installation_without_access(self):
   for action in ('prepare','install'):
    self.args.action=action

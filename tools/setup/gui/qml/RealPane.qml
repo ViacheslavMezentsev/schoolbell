@@ -17,15 +17,17 @@ Rectangle {
   pendingAction=action;
   let secret=password.text;
   password.revealed=false;
-  realBackend.start(action,selectedSource,selectedIndex,secret,trustHost);
+  realBackend.start(action,selectedSource,selectedIndex,secret,trustHost,action==="install" && wifiProvision.checked,wifiSsid.text,wifiPassword.text);
   secret="";
  }
  property string selectedSource: realBackend.sourceIP
  property int selectedIndex: realBackend.adapterIndex
  property bool connectionSelected: false
- onVisibleChanged: {if(!visible) password.clear(); else {realBackend.refreshConnections();realBackend.refreshBundles();}}
- Connections {target:realBackend;function onSessionReset(){password.clear();pane.selectedSource="";pane.selectedIndex=0;pane.connectionSelected=false;realBackend.refreshConnections();connection.currentIndex=-1}}
+ onVisibleChanged: {if(!visible){password.clear();wifiPassword.clear();wifiProvision.checked=false;} else {realBackend.refreshConnections();realBackend.refreshBundles();}}
+ Connections {target:realBackend;function onSessionReset(){password.clear();wifiPassword.clear();wifiProvision.checked=false;pane.selectedSource="";pane.selectedIndex=0;pane.connectionSelected=false;realBackend.refreshConnections();connection.currentIndex=-1}}
  property bool helpVisible:false
+ property bool wifiSupported: {let v=realBackend.bundleVersion.split(".").map(Number);return v.length===3 && v.every(Number.isFinite) && (v[0]>5 || v[0]===5 && (v[1]>1 || v[1]===1 && v[2]>=128))}
+ onWifiSupportedChanged:if(!wifiSupported)wifiProvision.checked=false
  property var colors
  component RealButton: Button {
   id:control;implicitHeight:48;leftPadding:16;rightPadding:16;font.bold:true;opacity:enabled?1:0.45
@@ -73,6 +75,49 @@ Rectangle {
   Label {objectName:"bundle-status";Layout.fillWidth:true;wrapMode:Text.WordWrap;color:colors.muted
    text:realBackend.zipMode ? "Комплект: Школьник "+realBackend.bundleVersion+". Первая установка, обновление и повторная установка." : "Выберите ZIP рядом с мастером из списка или нажмите «Выбрать файл…»."}
 
+  RealButton {objectName:"github-toggle";text:releasePanel.visible?"▾ Скачать с GitHub":"▸ Скачать с GitHub";onClicked:releasePanel.visible=!releasePanel.visible}
+  ColumnLayout {
+   id:releasePanel;objectName:"github-panel";visible:false;Layout.fillWidth:true;spacing:8
+   Label {text:"GitHub · ViacheslavMezentsev/schoolbell";font.bold:true;Layout.fillWidth:true;wrapMode:Text.WordWrap}
+   CheckBox {id:previewReleases;objectName:"github-preview";text:"Показывать предварительные выпуски";enabled:!releaseBackend.busy}
+   Flow {Layout.fillWidth:true;spacing:6
+    RealButton {objectName:"github-search";text:"Найти выпуски";enabled:!releaseBackend.busy;onClicked:releaseBackend.search(previewReleases.checked)}
+    RealButton {objectName:"github-cache";text:"Проверить кэш (без сети)";enabled:!releaseBackend.busy;onClicked:releaseBackend.inspectCache()}
+    RealButton {objectName:"github-cancel";text:"Отменить";visible:releaseBackend.busy;onClicked:releaseBackend.cancel()}
+   }
+   StyledComboBox {id:releasePicker;objectName:"github-picker";colors:pane.colors;Layout.fillWidth:true;wrapOptions:true
+    model:releaseBackend.releases;textRole:"label";enabled:!releaseBackend.busy;currentIndex:count?0:-1
+    displayText:count?currentText:"Выпуск не выбран"
+   }
+   Label {objectName:"github-description";visible:releasePicker.currentIndex>=0;Layout.fillWidth:true;wrapMode:Text.WordWrap;textFormat:Text.PlainText
+    text:releasePicker.currentIndex>=0 && releasePicker.currentIndex<releaseBackend.releases.length?releaseBackend.releases[releasePicker.currentIndex].description:""
+    maximumLineCount:8;elide:Text.ElideRight;color:pane.colors.muted
+   }
+   RealButton {objectName:"github-download";text:"Скачать выбранный комплект";enabled:!releaseBackend.busy && releasePicker.currentIndex>=0;onClicked:releaseBackend.download(releasePicker.currentIndex)}
+   Label {objectName:"github-status";Layout.fillWidth:true;wrapMode:Text.WordWrap;textFormat:Text.PlainText
+    text:releaseBackend.message || "Поиск и скачивание не меняют выбранный ZIP. Локальные файлы доступны без Интернета.";color:pane.colors.muted}
+   ProgressBar {id:downloadProgress;Layout.fillWidth:true;visible:releaseBackend.busy;value:releaseBackend.progress;indeterminate:releaseBackend.progress<0
+    background:Rectangle {implicitHeight:8;radius:4;color:pane.colors.border}
+    contentItem:Item {implicitHeight:8;clip:true
+     Rectangle {id:downloadSegment;height:parent.height;radius:4;color:pane.colors.accent
+      width:downloadProgress.indeterminate?parent.width*0.28:parent.width*downloadProgress.position
+      x:0
+      NumberAnimation on x {from:-downloadSegment.width;to:downloadProgress.availableWidth;duration:1400;loops:Animation.Infinite;running:downloadProgress.visible && downloadProgress.indeterminate;onRunningChanged:if(!running)downloadSegment.x=0}
+     }
+    }
+   }
+   RealButton {objectName:"github-use";text:"Использовать этот ZIP";visible:releaseBackend.readyPath.length>0
+    enabled:!releaseBackend.busy && !realBackend.busy
+    onClicked:realBackend.selectBundle(releaseBackend.readyPath)
+   }
+   StyledComboBox {id:cachePicker;objectName:"github-cache-picker";colors:pane.colors;Layout.fillWidth:true;wrapOptions:true
+    visible:releaseBackend.cached.length>0;model:releaseBackend.cached;textRole:"label";currentIndex:count?0:-1;enabled:!releaseBackend.busy}
+   RealButton {objectName:"github-cache-use";text:"Использовать из кэша";visible:cachePicker.visible
+    enabled:!realBackend.busy && !releaseBackend.busy && cachePicker.currentIndex>=0
+    onClicked:realBackend.selectBundle(releaseBackend.cached[cachePicker.currentIndex].path)
+   }
+  }
+
   RowLayout {
    Layout.fillWidth:true
    Label {text:"Подключение к роутеру:"}
@@ -82,7 +127,7 @@ Rectangle {
     model:realBackend.connections;textRole:"label";currentIndex:-1
     displayText:["ready","uncertain","done","current","backedup"].indexOf(realBackend.stage)>=0 ? realBackend.connectionLabel(pane.selectedSource,pane.selectedIndex) : pane.connectionSelected ? currentText : "Выберите выделенный USB–Ethernet"
     enabled:!realBackend.busy
-    onActivated:{let row=realBackend.connections[currentIndex];password.clear();pane.selectedSource=row.source;pane.selectedIndex=row.index;pane.connectionSelected=true}
+    onActivated:{let row=realBackend.connections[currentIndex];password.clear();pane.selectedSource=row.source;pane.selectedIndex=row.index;pane.connectionSelected=true;if(wifiSsid.text.length===0){let suggestion=realBackend.suggestedWifiSsid(row.index);if(suggestion.length>0)wifiSsid.text=suggestion}}
    }
    RealButton {text:"↻";font.pixelSize:28;implicitWidth:48;leftPadding:0;rightPadding:0;Accessible.name:"Обновить список подключений";ToolTip.visible:hovered;ToolTip.text:Accessible.name;enabled:connection.enabled;onClicked:{password.clear();pane.connectionSelected=false;realBackend.refreshConnections();connection.currentIndex=-1}}
   }
@@ -95,6 +140,20 @@ Rectangle {
   }
   Label {objectName:"root-password-hint";Layout.fillWidth:true;wrapMode:Text.WordWrap;color:pane.colors.muted
    text:"На новой OpenWrt сначала задайте пароль root через LuCI (Система → Администрирование). Здесь введите тот же пароль, что используете для входа в LuCI."}
+  CheckBox {id:wifiProvision;objectName:"wifi-provision";text:"Настроить Wi-Fi после установки";enabled:!realBackend.busy && pane.wifiSupported}
+  Label {objectName:"wifi-version-hint";visible:!pane.wifiSupported;Layout.fillWidth:true;wrapMode:Text.WordWrap;color:colors.warning
+   text:realBackend.bundleVersion ? "Сейчас выбран Школьник "+realBackend.bundleVersion+". Для настройки Wi-Fi выберите комплект 5.1.128 или новее в списке «Комплект» выше." : "Для настройки Wi-Fi выберите комплект Школьника 5.1.128 или новее в списке «Комплект» выше."}
+  ColumnLayout {visible:wifiProvision.checked;Layout.fillWidth:true;spacing:8
+   Label {Layout.fillWidth:true;wrapMode:Text.WordWrap;color:colors.muted;text:"Задайте имя сети и пароль с наклейки KEY или свой пароль. Если пароль оставить пустым, Школьник создаст его; после установки покажите пароль в «Настройки → Доступ по Wi-Fi». Wi-Fi работает только в положении AP, проводной доступ сохраняется."}
+   RowLayout {Layout.fillWidth:true;Label {text:"Имя сети:";Layout.preferredWidth:145}
+    TextField {id:wifiSsid;objectName:"wifi-ssid";Layout.fillWidth:true;implicitHeight:48;maximumLength:32;placeholderText:"Пусто — Школьник задаст имя сам";color:colors.text;selectByMouse:true
+     background:Rectangle {radius:8;color:colors.bg;border.color:wifiSsid.activeFocus?colors.accent:colors.border}}
+   }
+   RowLayout {Layout.fillWidth:true;Label {text:"Пароль Wi-Fi:";Layout.preferredWidth:145}
+    PasswordField {id:wifiPassword;objectName:"wifi-password";clearOnHide:false;colors:pane.colors;Layout.fillWidth:true;enabled:!realBackend.busy;placeholderText:"KEY с корпуса или свой пароль"}
+   }
+   Label {Layout.fillWidth:true;wrapMode:Text.WordWrap;color:colors.muted;text:"Если при выборе подключения MAC роутера доступен, мастер предложит имя Schoolbell-XXXX. Введённое вами имя не заменяется. Пароль: 8–63 печатных символа; он не записывается в журнал или сеанс мастера."}
+  }
   Flow {Layout.fillWidth:true;spacing:6
    RealButton {objectName:"install-button";text:"Установить Школьник "+realBackend.bundleVersion;enabled:!realBackend.busy && realBackend.bundlePath.length>0 && pane.selectedSource.length>0 && password.text.length>0;onClicked:confirm.open()}
    RealButton {objectName:"prepare-button";text:"Проверить устройство";enabled:!realBackend.busy && realBackend.bundlePath.length>0 && pane.selectedSource.length>0 && password.text.length>0;onClicked:run("prepare")}
@@ -154,8 +213,9 @@ Rectangle {
    ColumnLayout {width:helpScroll.availableWidth;spacing:16
     Repeater {
      model:[
+      {title:"Комплект с GitHub",body:"Откройте «Скачать с GitHub», при необходимости включите предварительные выпуски и нажмите «Найти выпуски». Выберите версию и скачайте её. После проверки подписи, сумм и совместимости нажмите «Использовать этот ZIP». Для повторной работы без Интернета нажмите «Проверить кэш (без сети)». Поиск и загрузка не заменяют текущий архив автоматически."},
       {title:"Что понадобится",body:"Роутер с OpenWrt, питание, USB–Ethernet и кабель RJ45, ZIP-комплект и пароль root. На новой OpenWrt задайте пароль через LuCI. Reset для пакетов не нужен."},
-      {title:"Установка",body:"Выберите ZIP рядом с EXE, подключение и введите пароль. «Установить Школьник» работает для новой установки, обновления, той же версии и повтора после ошибки. Предварительная проверка и полная копия необязательны. Зависимости, уже имеющиеся в OpenWrt, сохраняются; отсутствующие добавляются. Настройки не удаляются. Сеть, часы и громкость мастер не меняет."},
+      {title:"Установка",body:"Выберите ZIP, подключение и введите пароль root. «Установить Школьник» работает для новой установки, обновления, той же версии и повтора после ошибки. При комплекте 5.1.128 и новее можно дополнительно указать имя и пароль Wi-Fi. Если пароль пуст, Школьник создаст его; откройте настройки после установки, чтобы увидеть его. Предварительная проверка и полная копия необязательны. Проводная сеть, часы и громкость сохраняются."},
       {title:"Ошибки и повтор",body:"Каждое нажатие установки создаёт отдельную попытку, сохраняя предыдущие материалы. Ручной новый сеанс не требуется. Ошибка связи, пароля или opkg показывается в протоколе; исправьте причину и повторите. Успех показывается только после проверки версии, служб и выключенных автозвонков. Проверка не обещает совместимость любого комплекта с любой OpenWrt."},
       {title:"Ключ SSH",body:"После перепрошивки ключ роутера меняется. Мастер показывает отпечаток и предлагает подтвердить новый ключ. Подтверждение относится только к показанному ключу; затем повторяется выбранное действие. Пароль остаётся в текущей вкладке, глазок позволяет проверить ввод."},
       {title:"Копии и результаты",body:"Полная копия сохраняется отдельной кнопкой и не обязательна для установки. ⧉ копирует протокол. Старые сеансы и копии сохраняются на ПК. Не публикуйте их: они могут содержать частные настройки. Во время установки не отключайте питание и кабель."}
@@ -181,8 +241,8 @@ Rectangle {
   Label {width:hostConfirm.availableWidth;wrapMode:Text.WrapAnywhere;text:"После перепрошивки ключ меняется. Убедитесь, что выбран ваш роутер. Новый отпечаток:\n"+realBackend.hostKeyWarning}
   onAccepted:run(pendingAction,true)
  }
- Dialog {id:confirm;anchors.centerIn:parent;width:Math.min(580,pane.width-30);modal:true;title:"Установить Школьник "+realBackend.bundleVersion+"?";standardButtons:Dialog.Ok|Dialog.Cancel
-  Label {width:confirm.availableWidth;wrapMode:Text.WordWrap;text:"Комплект будет установлен, в том числе поверх имеющейся версии. Настройки сохраняются. Резервная копия необязательна. Громкость, сеть и часы не меняются. Не отключайте питание и кабель."}
+ Dialog {id:confirm;objectName:"install-confirm";anchors.centerIn:parent;width:Math.min(580,pane.width-30);modal:true;title:"Установить Школьник "+realBackend.bundleVersion+"?";standardButtons:Dialog.Ok|Dialog.Cancel
+  Label {width:confirm.availableWidth;wrapMode:Text.WordWrap;text:"Комплект будет установлен, в том числе поверх имеющейся версии. Настройки сохраняются. Резервная копия необязательна. Громкость и часы не меняются. "+(wifiProvision.checked?"После установки будет настроена точка Wi-Fi; проводное подключение сохранится.":"Настройки сети не меняются.")+" Не отключайте питание и кабель."}
   onAccepted:run("install")
  }
 }

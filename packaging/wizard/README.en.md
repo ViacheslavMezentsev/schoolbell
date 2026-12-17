@@ -1,5 +1,8 @@
 # Setup wizard — preview
 
+Use the GitHub download section to find a bundle; enable prereleases for the first 5.1.127 release. Download a version and explicitly use the ZIP after signature and checksum verification. Offline cache verification and local ZIP selection remain available.
+
+
 [Русский](README.md)
 
 Windows 11 x64; TP-Link TL-MR3020 **EU Ver. 3.30** with original bootloader only.

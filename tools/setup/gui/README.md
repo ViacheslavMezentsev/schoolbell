@@ -4,11 +4,13 @@
 
 [План трёх маршрутов](../../../docs/SETUP_WIZARD_PLAN.md) · [Implementation plan](../../../docs/SETUP_WIZARD_PLAN.en.md)
 
+[Проверки 0.3.3 и 5.1.128 / Acceptance results](../../../docs/acceptance/wizard-0.3.3-github.md)
+
 ## Русский
 
-Текущая версия мастера — **0.3.2**, независимо от версии Школьника. Все три маршрута выполняют реальные операции: установка OpenWrt, установка внешнего ZIP и восстановление заводской прошивки. Встроены OpenWrt 19.07.9 и OEM Build250625 для TL-MR3020 EU v3.30. Выбор внешнего ZIP показывает полный путь; кнопки списка задач, папки и выхода снабжены подсказками. [Начать с релиза](../../../docs/GETTING_STARTED.md).
+Рабочая версия мастера — **0.3.3** (ещё не выпущена), независимо от версии Школьника. Все три маршрута выполняют реальные операции: установка OpenWrt, установка внешнего ZIP и восстановление заводской прошивки. Встроены OpenWrt 19.07.9 и OEM Build250625 для TL-MR3020 EU v3.30. Выбор внешнего ZIP показывает полный путь; кнопки списка задач, папки и выхода снабжены подсказками. [Начать с релиза](../../../docs/GETTING_STARTED.md).
 
-Скачанная пара 0.3.1 / 5.1.127 проверена на устройстве; 0.3.2 требует проверки своих окончательных артефактов. Исторические записи ниже сохраняют границы прежних этапов и не отменяют текущую поддержку трёх маршрутов.
+Скачанная пара 0.3.1 / 5.1.127 проверена на устройстве; публичное скачивание и подписи 0.3.2 проверены отдельно. Новая 0.3.3 требует приёмки своих окончательных артефактов. Исторические записи ниже сохраняют границы прежних этапов и не отменяют текущую поддержку трёх маршрутов.
 
 ### Что понадобится
 
@@ -20,32 +22,28 @@ root. Пилот ограничен отдельным MR3020 v3 / OpenWrt 19.07
 
 1. Положите `schoolbell-v…-openwrt-….zip` рядом с EXE, нажмите ↻ и выберите комплект.
    До обращения к роутеру проверяются формат, профиль, версия мастера и SHA256.
-   Встроенных IPK в сборке больше нет. GitHub-загрузка пока не подключена.
+   Встроенных IPK нет. Либо откройте «Скачать с GitHub»: поиск, предварительные выпуски по отдельной галочке, скачивание и «Использовать этот ZIP». Подпись, суммы и совместимость проверяются до выбора; проверенный кэш доступен без сети.
 2. Выберите выделенный USB–Ethernet и введите пароль. Глазок показывает/скрывает
    пароль; он хранится только в памяти текущей формы. Между операциями и при чтении
-   справки пароль сохраняется; новый сеанс, смена подключения/комплекта и закрытие
+   справки пароль сохраняется; новый сеанс, смена подключения и закрытие
    очищают его.
 3. «Сохранить полную копию» независимо от ZIP сохраняет overlay и MTD на ПК,
    сверяет размер и SHA256, не меняет пакеты. Копии содержат частные настройки.
-4. «Проверить устройство» подготавливает установку: проверяет профиль, свободное
-   место и состав пакетов, сохраняет копию и образ восстановления, закрепляет ZIP
-   и подключение за сеансом. Прямой маршрут проверяется перед каждым SSH.
-5. После BACKUP VERIFIED нажмите «Установить» и подтвердите. Пока ZIP поддерживает
-   установку при отсутствии Школьника и его данных; обновление не реализовано.
-   Не отключайте питание и кабель. Мастер не регулирует громкость, сеть или часы;
-   автозвонки остаются выключенными.
-6. FRESH VERIFIED означает успешную проверку пакета и служб. Проверьте интерфейс
-   кнопкой «Открыть Школьник». При обрыве используйте «Проверить результат»;
-   повторная установка блокируется.
+4. «Проверить устройство» — необязательная диагностика OpenWrt. Установить можно
+   сразу, в том числе поверх той же версии или после ошибки.
+5. При желании отметьте «Настроить Wi-Fi после установки» (ZIP 5.1.128+).
+   При выборе USB–Ethernet мастер предложит имя по актуальному MAC роутера, если поле пусто; ручное имя он не меняет. Если MAC не прочитан, имя задаст Школьник. Укажите KEY с наклейки либо свой пароль. Пустое поле пароля
+   сохраняет действующий пароль или создаёт новый, который затем можно
+   посмотреть в Школьнике. Wi-Fi включается только в положении AP; проводной
+   доступ сохраняется.
+6. Нажмите «Установить Школьник» и подтвердите. Не отключайте питание и кабель.
+   Мастер не регулирует громкость и часы; автозвонки остаются выключенными.
+7. INSTALL VERIFIED означает успешную проверку пакета и служб. Проверьте интерфейс
+   кнопкой «Открыть Школьник». После ошибки можно проверить результат или явно
+   повторить установку без нового сеанса.
 
-UNCHANGED VERIFIED — отдельный результат: пакет не установлен, идентичность и
-загрузка устройства, состав пакетов и защищённые настройки совпали с подготовкой,
-данные приложения отсутствуют. Только связанное с конкретной попыткой доказательство
-разрешает архивировать неудачный сеанс через «Новый сеанс». Это не успех установки.
-Материалы сохраняются в архиве сеансов; после начала записи нельзя просто стереть
-маркер и повторить установку.
-
-После перезапуска связанная квитанция восстанавливает прошлый результат установки или подтверждённого отсутствия изменений. Проверяются версия и SHA256 подготовки и попытки; повреждённая или устаревшая квитанция оставляет исход неизвестным. Это сохранённый результат, не новая проверка роутера.
+Сохранённые результаты прошлого сеанса не являются новой проверкой роутера.
+Копии и журнал сохраняются при повторе; автоматического повторения записи нет.
 
 ⧉ копирует весь протокол. «Установка» и «Справка» используют общий заголовок;
 форма прокручивается на небольшом экране. Все списки имеют общий стиль. Доступны
@@ -58,7 +56,7 @@ UNCHANGED VERIFIED — отдельный результат: пакет не у
 тексту SSH/журнала. Каждая операция имеет новый идентификатор и привязку к каталогу
 сеанса; GUI проверяет схему, этап, последовательность и результат для данного
 действия. Успех требует подтверждения worker и штатного exit 0. Отсутствие или
-повреждение подтверждения не разрешает повторную запись.
+повреждение подтверждения не означает успех; явный повтор доступен.
 
 «Отменить операцию» доступна для проверки архива, подготовки, копии и проверки
 результата. Запрос обрабатывается между чтениями; текущий SSH-запрос не убивается.
@@ -79,8 +77,8 @@ Qt6 static; альтернативный путь задаётся `-MsysRoot`. 
 `out/setup-gui-external/schoolbell-setup-wizard.exe` от корня репозитория. Рядом
 нужны поставляемые сборкой Python runtime, worker-скрипты и образ восстановления;
 одного EXE для реальных операций недостаточно. Qt/QML статические, сторонних DLL
-в импортах нет. EXE без Authenticode; распространение требует завершения лицензий
-и чистой VM-проверки. Lua нужен тестам Школьника в WSL, не GUI.
+в импортах нет. EXE без Authenticode; чистая VM-проверка и вопросы лицензий остаются отдельными
+задачами, публикация разрешена владельцем без их блокирующего статуса. Lua нужен тестам Школьника в WSL, не GUI.
 
 `make all` — host-проверки; Qt Quick Test: `qmltestrunner -platform offscreen
 -input tools/setup/gui/tests`. При проблемах UNC скопируйте qml/ и tests/ вместе
@@ -96,25 +94,26 @@ Qt6 static; альтернативный путь задаётся `-MsysRoot`. 
 
 ## English
 
-Wizard **0.3.2** performs all three real routes: OpenWrt, an external Schoolbell ZIP and OEM recovery. OpenWrt 19.07.9 / OEM Build250625 are embedded for TL-MR3020 EU v3.30. The ZIP selection shows its full path; task, folder and exit icons have tooltips. [Start with a release](../../../docs/GETTING_STARTED.en.md).
+Working wizard **0.3.3** (unreleased) performs all three real routes: OpenWrt, an external Schoolbell ZIP and OEM recovery. OpenWrt 19.07.9 / OEM Build250625 are embedded for TL-MR3020 EU v3.30. The ZIP selection shows its full path; task, folder and exit icons have tooltips. [Start with a release](../../../docs/GETTING_STARTED.en.md).
 
-Downloaded pair 0.3.1 / 5.1.127 passed hardware checks; final 0.3.2 artifacts need their own verification. Historical entries below describe earlier stages, not current route availability.
+Downloaded pair 0.3.1 / 5.1.127 passed hardware checks; public 0.3.2 downloads and signatures were checked separately. The new 0.3.3 needs final-artifact acceptance. Historical entries below describe earlier stages, not current route availability.
 
 Requires Windows 11, dedicated USB–Ethernet/RJ45, router power and root password.
 The pilot targets MR3020 v3 / OpenWrt 19.07.9 only, with automatic bells off.
 Place a compatible ZIP beside the EXE, refresh and select it. Validation is local.
-No embedded packages or GitHub download are offered. Full MTD/overlay backup is
-independent of ZIP selection. Prepare pins the validated bundle and connection,
-saves recovery evidence and checks the direct route before each SSH operation.
-Install requires confirmation; ZIP upgrades are not supported yet. Keep power
-and Ethernet connected. Password stays in the form between operations/help,
-with a shared reveal icon; closing or changing session/connection/bundle clears it.
+No IPKs are embedded. GitHub discovery/download and offline cache verification are
+available in the download section. Full MTD/overlay backup and device diagnostics
+are optional. Installation supports fresh setups, reinstalls and explicit retries.
+For ZIP 5.1.128+, optional Wi-Fi setup accepts SSID and the router label KEY or a
+custom password. Selecting USB–Ethernet proposes Schoolbell-XXXX from a current router MAC entry only while SSID is empty; a custom name stays untouched. If no MAC is available, Schoolbell chooses the name. Leaving the Wi-Fi password blank keeps a valid existing key or
+lets Schoolbell generate one, viewable later in Schoolbell Settings. Wi-Fi is
+available in AP switch position; Ethernet remains available. Keep power and
+Ethernet connected. The password stays in the form between operations/help;
+closing or changing session/connection clears it.
 
-FRESH VERIFIED confirms installation. After an uncertain outcome, Verify reads
-state without repeating writes. UNCHANGED VERIFIED separately proves the original
-identity/boot, inventory and protected settings with no app/data; its bound receipt
-permits archival and a new session, not a claim of successful installation.
-Restart restores the previous result only from a receipt bound to the version and preparation/attempt hashes. Missing or stale receipts keep the outcome uncertain; this is not a fresh device check.
+INSTALL VERIFIED confirms version, services and disabled automatic bells.
+An error permits verification or explicit retry without a new session.
+Saved results describe previous attempts, not a fresh device check.
 Backups contain private settings and must not be published. Logs can be copied;
 the scrollable form and shared dropdowns support light/dark/system themes.
 Closing is blocked while busy and confirmed otherwise.
@@ -194,3 +193,20 @@ separate acceptance. See [release procedure](../../../docs/RELEASING.en.md).
 Кнопка со списком из трёх строк возвращает к выбору задачи; открытая папка выбирает ZIP. Справа вверху — выход с подтверждением. Во время операции сначала дождитесь завершения или используйте остановку. Все значки имеют подсказки.
 
 The three-row list returns to task selection; the open folder selects a ZIP. Top-right exit asks for confirmation. During an operation, wait for completion or use Stop first. All icons have tooltips.
+
+
+## GitHub Releases — 0.3.3 (не выпущено / unreleased)
+
+**RU.** В области «Скачать с GitHub» нажмите «Найти выпуски». Первый публичный
+выпуск предварительный: включите соответствующую галочку. После выбора версии
+и скачивания нажмите «Использовать этот ZIP». До этой кнопки прежний выбор не
+меняется. «Проверить кэш (без сети)» заново проверяет подписи, суммы и совместимость.
+Требуется Windows OpenSSH Client (ssh-keygen). Ошибка сети не мешает выбору
+локального архива. Подробности и границы: [протокол](../../../docs/acceptance/wizard-0.3.3-github.md).
+
+**EN.** Open the GitHub download section and search for releases. Enable prereleases
+to see the first public release. Download a selected version, then explicitly use
+the verified ZIP; the previous selection is preserved until that action. Offline
+cache inspection rechecks signatures, hashes and compatibility. Windows OpenSSH
+Client (ssh-keygen) is required. Network failures do not block local ZIP selection.
+This is an unreleased local build; device acceptance is separate.

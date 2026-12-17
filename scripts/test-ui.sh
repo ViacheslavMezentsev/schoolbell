@@ -31,3 +31,5 @@ python3 tools/setup/gui/test-flash-worker.py
 python3 tests/test_wizard_release.py
 
 python3 tests/test_release_pair.py
+
+python3 tools/setup/gui/test-release-worker.py

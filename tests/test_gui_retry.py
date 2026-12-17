@@ -25,6 +25,22 @@ class RetryTests(GuiZipTests):
         self.calls=calls
         return gui.run_retry(self.args,self.root,lambda *_:None,lambda _:remote,
                              lambda *_:dict(host='192.0.2.1'),lambda _:None)
+    def test_wifi_settings_use_stdin_and_never_command_line(self):
+        seen=[]
+        def remote(command,**kwargs):
+            seen.append((command,kwargs))
+            return SimpleNamespace(stdout=b'WIFI_APPLIED\n')
+        gui.apply_wifi(remote,'5.1.128','Schoolbell-test','exampleKEY123')
+        self.assertEqual(seen[0][0],'/usr/sbin/schoolbell-wifi-config')
+        self.assertEqual(json.loads(seen[0][1]['input']),dict(enabled='true',ssid='Schoolbell-test',password='exampleKEY123'))
+        self.assertNotIn('exampleKEY123',seen[0][0])
+        with self.assertRaisesRegex(ValueError,'5.1.128'):gui.apply_wifi(remote,'5.1.127','X','exampleKEY123')
+        with self.assertRaisesRegex(ValueError,'Пароль'):gui.apply_wifi(remote,'5.1.128','X','short')
+    def test_old_zip_wifi_request_stops_before_write(self):
+        with patch.dict(os.environ,{'SCHOOLBELL_WIFI_REQUESTED':'1','SCHOOLBELL_WIFI_SSID':'School','SCHOOLBELL_WIFI_PASSWORD':'exampleKEY123'}):
+            with self.assertRaisesRegex(ValueError,'5.1.128'):self.attempt()
+            self.assertNotIn('SCHOOLBELL_WIFI_PASSWORD',os.environ)
+        self.assertFalse((self.folder/'attempts').exists())
     def test_repeat_same_version_and_unknown_attempt(self):
         (self.folder/'write-started').write_text('old unknown')
         (self.folder/'backup.tar').write_bytes(b'keep backup')
