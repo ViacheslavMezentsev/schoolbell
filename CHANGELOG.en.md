@@ -1,5 +1,27 @@
 # Changelog
 
+## Schoolbell 5.1.128 — unreleased
+
+- The MR3020 v3 now holds the radio off during startup until the switch is checked. The repeat WISP boot showed no transient access point activation.
+
+- Expanded Wi-Fi settings show the device LAN MAC used for the Schoolbell-XXXX suffix; missing data is explicit. Pages never supplies a physical address.
+
+- New IPK files use schoolbell_… and schoolbell-clock_…; installed package identities remain unchanged for upgrades. The wizard still accepts 5.1.127 ZIPs with the earlier filenames.
+
+- On MR3020 v3 the slide switch permits Wi-Fi only in AP while Ethernet remains available. Schoolbell Settings now has a dedicated SSID, WPA2 password and enable control; an initial password is generated if none is provided. The working bench passed AP → WISP → 3G/4G → AP: Wi-Fi went down outside AP and returned in AP, while wired networking, automatic bell state and volume were preserved. The iPad could sign in after a cold boot in AP. The AP may restart once during boot.
+
+- Added an offline power-outage restart checklist under Troubleshooting and a direct Pages guide section (RU/EN). RTC behavior remains unchanged.
+
+## Setup Wizard 0.3.3 — unreleased
+
+- A separate MR3020 v3 passed the 5.1.127 → 5.1.128 upgrade with Wi-Fi setup. An iPad could sign in after AP → WISP → 3G/4G → AP. Wired access worked in every position.
+
+- The local build preserves the mixed-case prefix. Selecting USB–Ethernet proposes Schoolbell-XXXX from the router’s current MAC only when SSID is empty. Bundles 5.1.128+ offer optional SSID and KEY setup after installation; Schoolbell determines the name when the MAC is unavailable.
+
+- GitHub Releases discovery with opt-in prereleases; ZIP download, pinned SSH signature and SHA-256 verification, and offline cache validation. Downloaded bundles are selected explicitly; local file selection remains available. Added cancellation, bounded requests and network error messages.
+
+## Setup wizard 0.3.2 — preview, 2026-11-26
+
 - Published preview v5.1.127 (wizard 0.3.2): all four assets downloaded without authentication; HTTP 200, GitHub digests, SSH signature and ZIP checksums passed. No device operations.
 
 
@@ -8,8 +30,6 @@
 
 - Downloaded 0.3.2 / 5.1.127 artifacts from run 45802082597 passed local provenance, checksum, EXE/firmware and runtime checks; downloaded sums were signed and verified. No new device acceptance or publication.
 
-
-## Setup wizard 0.3.2 — preview, 2026-11-26
 
 - External ZIP chooser, full source path and restored selection; shared task/folder/exit icons.
 - Prerelease preparation with the unchanged Schoolbell 5.1.127 package; SSH-signed checksums using the existing project key, public key and verification instructions.

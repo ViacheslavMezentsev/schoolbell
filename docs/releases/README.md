@@ -7,15 +7,14 @@
 Наличие файла не означает, что тег создан или выпуск опубликован. После публикации
 файл должен соответствовать описанию выпуска; исправления явно отмечаются.
 
-Структура: изменения; совместимость; артефакты; установка/обновление; ограничения;
-проверенные сценарии. Не включать пароли, адреса стендов, локальные пути и логи.
+Кратко опишите изменения, оборудование, файлы и первые шаги, как в [v5.1.128](v5.1.128.md). Подробности испытаний оставьте в протоколе. Не включать пароли, адреса стендов, локальные пути и логи.
 В окончательном описании указывать совместимую проверенную версию мастера.
 Версия мастера независима от версии Школьника. Формат артефактов описан в
 [контракте](../formats/release-bundle-v1.md).
 
 One bilingual `v<version>.md` file per Schoolbell tag. Prepare before tagging; the owner
 copies it to GitHub Release. Files do not imply published tags/releases. Include changes,
-compatibility, assets, installation/upgrade, limits and tested scenarios; omit private
+compatibility, assets, installation and upgrade steps; omit private
 paths, device identifiers, secrets and logs. State the tested wizard version separately.
 
 Решение владельца 25.11.2026: публикация разрешена как есть. Незавершённые материалы распространения не блокируют выпуск; прежние формулировки о блокировке заменены этим решением. Открытые вопросы остаются сведениями, не утверждением завершённого аудита. / Owner decision 2026-11-25: as-is publication authorized; incomplete distribution materials do not block releases. Prior blocking statements are superseded; open review items remain informational.

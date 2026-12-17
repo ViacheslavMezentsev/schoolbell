@@ -14,18 +14,16 @@ The public preview contains only the wizard ZIP, package ZIP, SHA256SUMS and SHA
 
 Actions still produces the complete technical set described below. Before publication, copy only the two ZIPs into a new staging directory, generate SHA256SUMS for those ZIPs and sign that new list. Do not reuse the eight-file Actions checksum list after removing files. Do not rebuild the ZIPs or silently replace published assets. Draft simplification is permitted before publication; retain the original download as evidence. See [signing](RELEASE_SIGNATURES.en.md).
 
-## Assets
+## Candidate assets
 
-- `schoolbell-setup-wizard-v0.3.2-windows-x86_64.zip`: portable GUI with both pinned images.
-- `schoolbell-v5.1.127-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip`: application and dependencies.
-- `modbus-schoolbell_5.1.127_all.ipk`: expert application-only asset.
-- `target-build.json`, `release-pair.json`, `SHA256SUMS`: provenance, format pairing and hashes.
-- Checksum signature from the existing project key and available distribution materials.
+- `schoolbell-setup-wizard-v0.3.3-windows-x86_64.zip`
+- `schoolbell-v5.1.128-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip`
+- `SHA256SUMS`
+- `SHA256SUMS.sig`
 
-GitHub automatic Source code archives do not replace these installable assets.
-Wizard and application versions are independent. The package-format minimum wizard
-version does not prove acceptance of every future binary pair. In-app downloading
-from GitHub is not implemented; users download both ZIPs manually.
+Wizard 0.3.3 supports local ZIPs, GitHub discovery and verified offline cache
+reuse. Enable prereleases to see preview builds. The [local upgrade and Wi-Fi
+checks](acceptance/wizard-0.3.3-github.md) apply to the tested candidates.
 
 ## Owner release procedure
 
@@ -66,22 +64,22 @@ or broad workspace globs. Retain old compatible versions for recovery.
 
 ## GitHub Actions artifact preparation — current status
 
-The downloaded 0.3.1 / 5.1.127 pair passed the three core routes and reinstall; see the acceptance report below. Later ZIP-picker/icon changes need a new wizard version before release. Preparation version is 0.3.2; final files still require verification. User entry point: [release guide](GETTING_STARTED.en.md).
+See the [release guide](GETTING_STARTED.en.md) for user instructions.
 
 Run **Schoolbell release artifacts** (`release-artifacts.yml`) manually on the intended
 branch. It runs make all, builds the actual MIPS clock and 35 IPKs, static Windows GUI,
 checks embedded images and the extracted executable in a path with a space. The
 Windows runner is Server 2022, not Windows 11 hardware acceptance.
 
-Download `schoolbell-v5.1.127-wizard-v0.3.2-windows-x86_64` and extract its outer Actions ZIP.
-Attach the contained wizard ZIP, package ZIP, application IPK, target-build.json,
-release-pair.json and SHA256SUMS to the Release. Actions retention is 30 days;
-Releases are the distribution channel. No tags/releases are created, contents:write
-is absent, and no signing key is used. Sign checksums separately with the existing
-key. Remote assembly and downloaded pair 0.3.1 passed; a new version needs its own run and HEAD verification.
+Download `schoolbell-v5.1.128-wizard-v0.3.3-windows-x86_64` and extract its outer Actions ZIP.
+Verify the entire Actions checksum list. Keep the standalone IPK, build reports
+and verification materials with the build records. Copy only the two unchanged
+ZIPs into a fresh directory, generate SHA256SUMS for those two files and sign it
+using the [existing project key](RELEASE_SIGNATURES.en.md). Attach the four
+files listed above. The workflow does not sign files or publish a release.
 
 Local GUI packaging: `python3 scripts/build-wizard-release.py --build out/setup-gui-external --out out/wizard-preview`.
-After push: `gh workflow run release-artifacts.yml --ref main`.
+After landing on main run `gh workflow run release-artifacts.yml --ref main`.
 MSYS2/Qt versions follow upstream packages: EXE reproducibility across toolchain
 versions is not claimed. ZIP packaging is deterministic for identical inputs.
 [MSYS2 Action](https://github.com/msys2/setup-msys2) ·
@@ -124,17 +122,17 @@ The next log passed configuration and failed linking test-session-proof: all und
 
 Post-fix local checks passed: make all, static MINGW64 build, both C++ tests, embedded-image verification and system-only DLL imports. This does not certify the GitHub UCRT64 build.
 
-## Updated artifact acceptance: 0.3.1 / 5.1.127
+## Updated artifact acceptance: 0.3.3 / 5.1.128
 
 After push/CI/land, the owner dispatches `release-artifacts.yml` on main. Match the
-run headSha to the accepted HEAD, download `schoolbell-v5.1.127-wizard-v0.3.2-windows-x86_64`, and
+run headSha to the accepted HEAD, download `schoolbell-v5.1.128-wizard-v0.3.3-windows-x86_64`, and
 verify SHA256SUMS and release-pair.json. Extract the wizard into a new folder and
-place bundle 5.1.127 beside it; do not mix in locally built workers.
+place bundle 5.1.128 beside it; do not mix in locally built workers.
 
 First check EXE startup without MSYS2 on PATH, embedded firmware (`--check-firmware`),
 ZIP selection and both themes. Then separately accept OEM restore, OpenWrt,
 fresh package installation and reinstall on the test device. Record archive hashes,
-source commit, results and limitations before signing sums and preparing the first
+source commit, results and limitations before signing sums and preparing the next
 release from that exact pair. Local EXE acceptance is not downloaded artifact
 acceptance; this does not impose a publication block on the owner.
 
@@ -142,10 +140,7 @@ acceptance; this does not impose a publication block on the owner.
 
 The downloaded wizard 0.3.1 / Schoolbell 5.1.127 pair passed hash checks, same-version reinstall and the OpenWrt → OEM → OpenWrt → fresh Schoolbell installation cycle. DHCP recovered automatically and the final UI was verified. Clean Windows and exact-build OEM-to-OEM remain separate checks. [Протокол / Report](acceptance/wizard-0.3.1-github.md).
 
-## Next release group
-
-Accept the current GUI/docs changes and assign the next wizard version; unchanged Shkolnik package bytes do not require a version bump. Build the accepted HEAD, download and check the exact archives, and record acceptance limits. Sign the common SHA256SUMS with the existing key; supply the public key, fingerprint and verification commands for that signature format, never the private key. This is separate from Authenticode.
-
-Keep Russian release notes visible and all English text inside `<details>`. Replace filename placeholders and convert relative document links to full URLs pinned to the release tag before copying notes to GitHub. The owner publishes the prerelease; in-app release downloading follows separately.
+Keep Russian release notes visible and English inside `<details>`.
+Check all tag-pinned links after pushing the tag.
 
 [Checksum signing and verification](RELEASE_SIGNATURES.en.md). Artifact filenames contain versions, while full commit provenance stays in `release-pair.json` and manifests.

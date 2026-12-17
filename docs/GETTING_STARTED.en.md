@@ -10,8 +10,9 @@ Open [project Releases](https://github.com/ViacheslavMezentsev/schoolbell/releas
 | --- | --- |
 | `schoolbell-setup-wizard-v<version>-windows-x86_64.zip` | Extract the entire archive to its own folder. |
 | `schoolbell-v<version>-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip` | Keep as ZIP beside the EXE or select it with the folder button. |
-| `SHA256SUMS`, signature and public key/verification instructions | Verify the downloaded files using the instructions supplied with the release. |
-| `.ipk`, build metadata and sources | Additional expert materials; the GUI uses the two ZIPs and verification materials. |
+| `SHA256SUMS` and `SHA256SUMS.sig` | [Verify the two ZIPs](../packaging/release/VERIFY.md) before running them. |
+
+Wizard 0.3.2 uses a local ZIP. With 0.3.3 you can also [download a bundle in the wizard](INSTALLATION.en.md).
 
 **Source code (zip/tar.gz)** contains project sources, not a ready-to-run installer. Wizard and Shkolnik versions are independent: use the pair listed in the release. Both supported firmware images are embedded in the wizard.
 
@@ -39,8 +40,9 @@ Run `schoolbell-setup-wizard.exe` from the extracted folder, keeping all accompa
 
 1. Select a ZIP from the list or folder button and check its displayed path/version.
 2. Select the connection and enter the **root** password set in LuCI. Device checks and backups are separate optional actions.
-3. Install Shkolnik and confirm. Same-version reinstall and retry after failure are available; read the error before retrying. If flashing changed the SSH key, verify the intended device and accept its new key in the form.
-4. Wait for **INSTALL VERIFIED** and open Shkolnik using the link or button. Check version, automatic bells off and volume. Correct an invalid password in the form and retry.
+3. With wizard 0.3.3 and bundle 5.1.128 you can optionally set up Wi-Fi. Leave the option unchecked to preserve the existing network.
+4. Install Shkolnik and confirm. Same-version reinstall and retry after failure are available; read the error before retrying. If flashing changed the SSH key, verify the intended device and accept its new key in the form.
+5. Wait for **INSTALL VERIFIED** and open Shkolnik using the link or button. Check version, automatic bells off and volume. Correct an invalid password in the form and retry.
 
 The interface is `http://<router-address>/cgi-bin/luci/admin/schoolbell`. Use the address shown by the wizard, usually `192.168.1.1` after a fresh installation. Configure the plan and clock using the [user guide](user/USER_GUIDE.en.md). Installation does not enable automatic bells.
 
