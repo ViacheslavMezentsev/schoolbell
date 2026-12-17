@@ -2,16 +2,14 @@
 
 [Русский](INSTALLATION.md) · [Start with a release](GETTING_STARTED.en.md) · [Equipment](HARDWARE.en.md)
 
-## In-app bundle discovery (0.3.3, unreleased)
+## Download Schoolbell in wizard 0.3.3
 
-Expand the GitHub download section under OpenWrt · Bundle. Search for releases,
-select a version and download it. Enable prereleases to see the first 5.1.127 release.
-After verification, explicitly use the downloaded ZIP. Downloading does not install
-anything or replace the previous selection. Offline cache inspection verifies the
-files again without Internet access. Local ZIP selection remains available when
-GitHub is unavailable. Windows OpenSSH Client verifies signatures.
-Published wizard 0.3.2 uses local files; this describes the upcoming version.
+1. Open **OpenWrt · Bundle** and expand the GitHub download section.
+2. Enable prereleases before searching. Both 5.1.128 and 5.1.127 are previews.
+3. Select 5.1.128 and download the bundle. The wizard uses Windows OpenSSH Client to verify the signature and checks the ZIP checksum and compatibility.
+4. Choose **Use this ZIP** to change the selection. Installation starts separately.
 
+Offline, check the cache and select the verified bundle. You can also use the folder button to select a local ZIP.
 
 ## Wi-Fi after installation
 

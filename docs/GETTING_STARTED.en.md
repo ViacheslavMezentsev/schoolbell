@@ -4,7 +4,7 @@
 
 ## 1. Download the files
 
-Open [project Releases](https://github.com/ViacheslavMezentsev/schoolbell/releases), read the selected release's limitations and expand **Assets**. If no release is published yet, installers are not available there; source archives do not replace them.
+Open [v5.1.128](https://github.com/ViacheslavMezentsev/schoolbell/releases/tag/v5.1.128) and expand **Assets**. Use the wizard ZIP for Windows 11 x64. The Source code archives are for developers.
 
 | File | Action |
 | --- | --- |
@@ -12,11 +12,9 @@ Open [project Releases](https://github.com/ViacheslavMezentsev/schoolbell/releas
 | `schoolbell-v<version>-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip` | Keep as ZIP beside the EXE or select it with the folder button. |
 | `SHA256SUMS` and `SHA256SUMS.sig` | [Verify the two ZIPs](../packaging/release/VERIFY.md) before running them. |
 
-Wizard 0.3.2 uses a local ZIP. With 0.3.3 you can also [download a bundle in the wizard](INSTALLATION.en.md).
+To [download the bundle in wizard 0.3.3](INSTALLATION.en.md), enable prereleases before searching for 5.1.128.
 
-**Source code (zip/tar.gz)** contains project sources, not a ready-to-run installer. Wizard and Shkolnik versions are independent: use the pair listed in the release. Both supported firmware images are embedded in the wizard.
-
-Checksums identify file contents; signatures authenticate the checksum list. A signed Git commit does not sign a downloaded ZIP. The release must supply the signature format, trusted key fingerprint and commands; do not assume verification if these are missing. To compare SHA-256, run PowerShell `Get-FileHash -Algorithm SHA256 'path-to-archive.zip'` and compare with the matching `SHA256SUMS` entry.
+Wizard 0.3.3 includes both OpenWrt and the supported factory firmware. For a manual SHA-256 check in PowerShell, run `Get-FileHash -Algorithm SHA256 "path-to-archive.zip"` and compare the result with SHA256SUMS. Verify the signature separately using the linked instructions.
 
 ## 2. Prepare the PC and router
 
@@ -56,6 +54,6 @@ The old TP-Link administrator password may survive. It is neither the OpenWrt ro
 
 Read the operation status and open the action log. Keep power on during flash writing: stopping the wizard cannot cancel a write already started by the router. Do not run multiple wizards on the same adapter. Use offered network recovery if temporary network settings remain. Report the result without passwords or backups.
 
-[Other installation methods](INSTALLATION.en.md) · [Wizard reference](../tools/setup/gui/README.md) · [Tested 0.3.1 / 5.1.127 pair](acceptance/wizard-0.3.1-github.md)
+[Other installation methods](INSTALLATION.en.md) · [Wizard reference](../tools/setup/gui/README.md) · [Public download verification](acceptance/wizard-0.3.3-github.md)
 
 [How to verify the signature and all files](../packaging/release/VERIFY.md).

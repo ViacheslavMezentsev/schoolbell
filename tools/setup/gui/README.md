@@ -8,9 +8,9 @@
 
 ## Русский
 
-Рабочая версия мастера — **0.3.3** (ещё не выпущена), независимо от версии Школьника. Все три маршрута выполняют реальные операции: установка OpenWrt, установка внешнего ZIP и восстановление заводской прошивки. Встроены OpenWrt 19.07.9 и OEM Build250625 для TL-MR3020 EU v3.30. Выбор внешнего ZIP показывает полный путь; кнопки списка задач, папки и выхода снабжены подсказками. [Начать с релиза](../../../docs/GETTING_STARTED.md).
+Мастер **0.3.3** опубликован в [предварительном выпуске v5.1.128](https://github.com/ViacheslavMezentsev/schoolbell/releases/tag/v5.1.128). Все три маршрута выполняют реальные операции: установка OpenWrt, установка внешнего ZIP и восстановление заводской прошивки. Встроены OpenWrt 19.07.9 и OEM Build250625 для TL-MR3020 EU v3.30. Выбор внешнего ZIP показывает полный путь; кнопки списка задач, папки и выхода снабжены подсказками. [Начать с релиза](../../../docs/GETTING_STARTED.md).
 
-Скачанная пара 0.3.1 / 5.1.127 проверена на устройстве; публичное скачивание и подписи 0.3.2 проверены отдельно. Новая 0.3.3 требует приёмки своих окончательных артефактов. Исторические записи ниже сохраняют границы прежних этапов и не отменяют текущую поддержку трёх маршрутов.
+Скачанная пара 0.3.1 / 5.1.127 проверена на устройстве; публичное скачивание и подписи 0.3.2 проверены отдельно. Для 0.3.3 проверены публичные загрузки, подписи и работа кэша. Проверка GUI и устройства с опубликованными архивами остаётся отдельной задачей. Исторические записи ниже сохраняют границы прежних этапов и не отменяют текущую поддержку трёх маршрутов.
 
 ### Что понадобится
 
@@ -94,9 +94,9 @@ Qt6 static; альтернативный путь задаётся `-MsysRoot`. 
 
 ## English
 
-Working wizard **0.3.3** (unreleased) performs all three real routes: OpenWrt, an external Schoolbell ZIP and OEM recovery. OpenWrt 19.07.9 / OEM Build250625 are embedded for TL-MR3020 EU v3.30. The ZIP selection shows its full path; task, folder and exit icons have tooltips. [Start with a release](../../../docs/GETTING_STARTED.en.md).
+Setup wizard **0.3.3** from [prerelease v5.1.128](https://github.com/ViacheslavMezentsev/schoolbell/releases/tag/v5.1.128) performs all three real routes: OpenWrt, an external Schoolbell ZIP and OEM recovery. OpenWrt 19.07.9 / OEM Build250625 are embedded for TL-MR3020 EU v3.30. The ZIP selection shows its full path; task, folder and exit icons have tooltips. [Start with a release](../../../docs/GETTING_STARTED.en.md).
 
-Downloaded pair 0.3.1 / 5.1.127 passed hardware checks; public 0.3.2 downloads and signatures were checked separately. The new 0.3.3 needs final-artifact acceptance. Historical entries below describe earlier stages, not current route availability.
+Downloaded pair 0.3.1 / 5.1.127 passed hardware checks; public 0.3.2 downloads and signatures were checked separately. Public downloads, signatures and cache checks passed for 0.3.3. Interactive and device checks for the published archives remain separate. Historical entries below describe earlier stages, not current route availability.
 
 Requires Windows 11, dedicated USB–Ethernet/RJ45, router power and root password.
 The pilot targets MR3020 v3 / OpenWrt 19.07.9 only, with automatic bells off.
@@ -195,18 +195,18 @@ separate acceptance. See [release procedure](../../../docs/RELEASING.en.md).
 The three-row list returns to task selection; the open folder selects a ZIP. Top-right exit asks for confirmation. During an operation, wait for completion or use Stop first. All icons have tooltips.
 
 
-## GitHub Releases — 0.3.3 (не выпущено / unreleased)
+## GitHub Releases — 0.3.3
 
-**RU.** В области «Скачать с GitHub» нажмите «Найти выпуски». Первый публичный
-выпуск предварительный: включите соответствующую галочку. После выбора версии
+**RU.** В области «Скачать с GitHub» включите «Показывать предварительные выпуски»
+и нажмите «Найти выпуски». После выбора версии
 и скачивания нажмите «Использовать этот ZIP». До этой кнопки прежний выбор не
 меняется. «Проверить кэш (без сети)» заново проверяет подписи, суммы и совместимость.
 Требуется Windows OpenSSH Client (ssh-keygen). Ошибка сети не мешает выбору
 локального архива. Подробности и границы: [протокол](../../../docs/acceptance/wizard-0.3.3-github.md).
 
-**EN.** Open the GitHub download section and search for releases. Enable prereleases
-to see the first public release. Download a selected version, then explicitly use
+**EN.** Open the GitHub download section and enable prereleases
+before searching for 5.1.128. Download a selected version, then explicitly use
 the verified ZIP; the previous selection is preserved until that action. Offline
 cache inspection rechecks signatures, hashes and compatibility. Windows OpenSSH
 Client (ssh-keygen) is required. Network failures do not block local ZIP selection.
-This is an unreleased local build; device acceptance is separate.
+See the [verification report](../../../docs/acceptance/wizard-0.3.3-github.md).
