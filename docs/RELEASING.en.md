@@ -14,7 +14,7 @@ The public preview contains only the wizard ZIP, package ZIP, SHA256SUMS and SHA
 
 Actions still produces the complete technical set described below. Before publication, copy only the two ZIPs into a new staging directory, generate SHA256SUMS for those ZIPs and sign that new list. Do not reuse the eight-file Actions checksum list after removing files. Do not rebuild the ZIPs or silently replace published assets. Draft simplification is permitted before publication; retain the original download as evidence. See [signing](RELEASE_SIGNATURES.en.md).
 
-## Candidate assets
+## Published prerelease 5.1.128 and wizard 0.3.3
 
 - `schoolbell-setup-wizard-v0.3.3-windows-x86_64.zip`
 - `schoolbell-v5.1.128-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip`
@@ -40,7 +40,7 @@ checks](acceptance/wizard-0.3.3-github.md) apply to the tested candidates.
 
 Example only after completing the checks and ensuring the tag is unused:
 
-Run **Windows PowerShell 7 / Windows Git** from the repository directory for signing: this project uses the existing SSH key, not WSL GPG. The per-command safe.directory trusts only that checkout. Confirm `ssh` and the configured public key first; replace the tag and build SHA placeholders. If signing fails, stop; never disable signing. **v5.1.127 already exists: do not recreate it.**
+Run **Windows PowerShell 7 / Windows Git** from the repository directory for signing: this project uses the existing SSH key, not WSL GPG. The per-command safe.directory trusts only that checkout. Confirm `ssh` and the configured public key first; replace the tag and build SHA placeholders. If signing fails, stop; never disable signing. **Tags v5.1.127 and v5.1.128 already exist. Keep both unchanged.**
 
 ```powershell
 $releaseRepo = (Get-Item .).FullName.Replace('\', '/')
@@ -122,19 +122,11 @@ The next log passed configuration and failed linking test-session-proof: all und
 
 Post-fix local checks passed: make all, static MINGW64 build, both C++ tests, embedded-image verification and system-only DLL imports. This does not certify the GitHub UCRT64 build.
 
-## Updated artifact acceptance: 0.3.3 / 5.1.128
+## Release verification · 2026-12-17
 
-After push/CI/land, the owner dispatches `release-artifacts.yml` on main. Match the
-run headSha to the accepted HEAD, download `schoolbell-v5.1.128-wizard-v0.3.3-windows-x86_64`, and
-verify SHA256SUMS and release-pair.json. Extract the wizard into a new folder and
-place bundle 5.1.128 beside it; do not mix in locally built workers.
+[Public download report](acceptance/wizard-0.3.3-github.md). Both ZIPs matched the Actions build. The published worker verified downloads and offline cache reuse. Check for `draft=false`, `prerelease=true` and a populated `published_at` before testing anonymous access.
 
-First check EXE startup without MSYS2 on PATH, embedded firmware (`--check-firmware`),
-ZIP selection and both themes. Then separately accept OEM restore, OpenWrt,
-fresh package installation and reinstall on the test device. Record archive hashes,
-source commit, results and limitations before signing sums and preparing the next
-release from that exact pair. Local EXE acceptance is not downloaded artifact
-acceptance; this does not impose a publication block on the owner.
+Interactive ZIP selection, both themes, clean Windows startup and the device installation and recovery cycle remain separate checks for these exact binaries.
 
 ## Downloaded pair check — 2026-11-26
 

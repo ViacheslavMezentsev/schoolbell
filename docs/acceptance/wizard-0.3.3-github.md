@@ -1,5 +1,46 @@
 # Мастер 0.3.3 — GitHub Releases и Wi-Fi / Wizard 0.3.3 — releases and Wi-Fi
 
+## 17.12.2026 · [v5.1.128](https://github.com/ViacheslavMezentsev/schoolbell/releases/tag/v5.1.128) · Публичная проверка / Public verification
+
+[Сборка / Actions](https://github.com/ViacheslavMezentsev/schoolbell/actions/runs/50061193224) · [Коммит / Commit](https://github.com/ViacheslavMezentsev/schoolbell/commit/2c3ac437adcffb3161ac90053b0382343d86a522) · Windows x86_64 · OpenWrt 19.07.9 ramips/mt76x8
+
+GitHub опубликовал предварительный выпуск 17.12.2026 в 14:36:03 UTC.
+Подписанный тег указывает на коммит сборки. Подпись тега проверена.
+Все четыре файла скачаны без авторизации после публикации. Размеры и SHA-256
+совпали с данными GitHub, содержимое побайтно совпало с подготовленными файлами.
+Windows и WSL подтвердили подпись списка сумм ключом проекта и хеши обоих ZIP.
+
+GitHub published the prerelease on 2026-12-17 at 14:36:03 UTC. The verified signed
+tag points to the build commit. All four anonymous downloads matched GitHub sizes
+and digests and the staged files byte for byte. Windows and WSL verified the
+checksum signature against the project key and checked both ZIP hashes.
+
+| Файл / Asset | HTTP | SHA-256 |
+| --- | --- | --- |
+| `schoolbell-setup-wizard-v0.3.3-windows-x86_64.zip` | 200 | `01dd12029dfca21310f16de07800d34a69f25aeff62047ec9045098f15898c81` |
+| `schoolbell-v5.1.128-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip` | 200 | `6d3084b1712ab98ec6bca81a1fe21a0b3dd5ef15b8e0e51a7e1eb4db87c0ceb1` |
+| `SHA256SUMS` | 200 | `787ee23f3984ec51b1b2b2669874ed896b88763ac5726b9dce3209953bd6c91e` |
+| `SHA256SUMS.sig` | 200 | `03da0c81a243e944fe05947331b9c539dceb3469133208c69a9f0bbae6562d60` |
+
+### Модуль мастера 0.3.3 / Wizard 0.3.3 release worker
+
+Проверка выполнена через `release_worker.py` и Python из опубликованного ZIP с отдельным пустым кэшем.
+
+- Без предварительных выпусков список пуст. С ними видны 5.1.128 и 5.1.127 в таком порядке.
+- Мастер проверил подпись, сумму и совместимость комплекта 5.1.128. Скачанный ZIP совпал с прямой загрузкой.
+- Повторная загрузка использовала прежний ZIP без перезаписи. Чтение кэша с запрещёнными сетевыми подключениями прошло успешно. Повреждённую копию модуль отклонил.
+
+The published wizard's Python runtime and release worker started with an empty isolated cache.
+Stable-only discovery returned no entries. Opting into prereleases returned 5.1.128 followed by 5.1.127.
+Signature, checksum and compatibility checks passed. The bundle matched the direct download.
+A repeat download reused the ZIP without rewriting it. Offline cache validation passed with
+network connections disabled, and the worker rejected a damaged copy.
+
+В этой проверке не проходили GUI вручную и не обращались к роутерам. Стендовые результаты ниже относятся к локальным сборкам.
+This check covered the release worker only. Interactive GUI and device tests were outside its scope. Bench results below apply to local builds.
+
+## Локальная сборка / Local build
+
 Локальная проверка 28.11.2026. Это рабочая сборка, не опубликованный релиз.
 На тот момент публичный комплект Школьника оставался 5.1.127. Устройства не опрашивались и не изменялись.
 Local verification only; no device operations or hardware acceptance.

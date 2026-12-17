@@ -1,6 +1,8 @@
 # Changelog
 
-## Schoolbell 5.1.128 — unreleased
+## Schoolbell 5.1.128 — prerelease, 2026-12-17
+
+- All four [release assets](https://github.com/ViacheslavMezentsev/schoolbell/releases/tag/v5.1.128) downloaded without authentication and matched the staged files. Tag and checksum signatures passed verification.
 
 - The MR3020 v3 now holds the radio off during startup until the switch is checked. The repeat WISP boot showed no transient access point activation.
 
@@ -12,11 +14,13 @@
 
 - Added an offline power-outage restart checklist under Troubleshooting and a direct Pages guide section (RU/EN). RTC behavior remains unchanged.
 
-## Setup Wizard 0.3.3 — unreleased
+## Setup Wizard 0.3.3 — prerelease, 2026-12-17
+
+- The published [release worker](docs/acceptance/wizard-0.3.3-github.md) found and downloaded 5.1.128, reused its verified ZIP offline and rejected a damaged copy.
 
 - A separate MR3020 v3 passed the 5.1.127 → 5.1.128 upgrade with Wi-Fi setup. An iPad could sign in after AP → WISP → 3G/4G → AP. Wired access worked in every position.
 
-- The local build preserves the mixed-case prefix. Selecting USB–Ethernet proposes Schoolbell-XXXX from the router’s current MAC only when SSID is empty. Bundles 5.1.128+ offer optional SSID and KEY setup after installation; Schoolbell determines the name when the MAC is unavailable.
+- The wizard preserves the mixed-case prefix. Selecting USB–Ethernet proposes Schoolbell-XXXX from the router’s current MAC only when SSID is empty. Bundles 5.1.128+ offer optional SSID and KEY setup after installation; Schoolbell determines the name when the MAC is unavailable.
 
 - GitHub Releases discovery with opt-in prereleases; ZIP download, pinned SSH signature and SHA-256 verification, and offline cache validation. Downloaded bundles are selected explicitly; local file selection remains available. Added cancellation, bounded requests and network error messages.
 
