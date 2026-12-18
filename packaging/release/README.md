@@ -38,11 +38,11 @@ Windows: `python` или `py -3`; WSL/Linux: `python3`. GUI 0.2.1 обнаруж
 ## Подготовка, установка, проверка
 
 Команды выполняются из распакованного комплекта на ПК. Замените ROUTER_IP, PC_IP и
-KNOWN_HOSTS своими значениями; укажите пути к исходному ZIP и образу восстановления.
+KNOWN_HOSTS своими значениями; вместо BUNDLE_ZIP укажите путь к исходному ZIP этого выпуска. Проверьте путь к образу восстановления.
 Каталог сеанса должен быть новым; существующая копия никогда не перезаписывается.
 
 ```sh
-python3 scripts/install.py prepare --zip ../schoolbell-v5.1.127-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip --recovery ../tp_recovery.bin --session ../install-session --host ROUTER_IP --source PC_IP --known-hosts KNOWN_HOSTS
+python3 scripts/install.py prepare --zip "BUNDLE_ZIP" --recovery ../tp_recovery.bin --session ../install-session --host ROUTER_IP --source PC_IP --known-hosts KNOWN_HOSTS
 python3 scripts/install.py install --session ../install-session
 python3 scripts/install.py verify --session ../install-session
 ```

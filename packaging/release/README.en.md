@@ -37,11 +37,11 @@ backup contains passwords/settings: never publish it or commit it to Git.
 ## Prepare, install, verify
 
 Run on the host from the extracted bundle. Replace ROUTER_IP, PC_IP and KNOWN_HOSTS;
-set paths to the original ZIP and recovery image. The session directory must be new;
+replace BUNDLE_ZIP with the path to the original ZIP for this release. Check the recovery image path. The session directory must be new;
 existing backups are never overwritten.
 
 ```sh
-python3 scripts/install.py prepare --zip ../schoolbell-v5.1.127-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip --recovery ../tp_recovery.bin --session ../install-session --host ROUTER_IP --source PC_IP --known-hosts KNOWN_HOSTS
+python3 scripts/install.py prepare --zip "BUNDLE_ZIP" --recovery ../tp_recovery.bin --session ../install-session --host ROUTER_IP --source PC_IP --known-hosts KNOWN_HOSTS
 python3 scripts/install.py install --session ../install-session
 python3 scripts/install.py verify --session ../install-session
 ```

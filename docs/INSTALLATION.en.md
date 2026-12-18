@@ -5,15 +5,15 @@
 ## Download Schoolbell in wizard 0.3.3
 
 1. Open **OpenWrt · Bundle** and expand the GitHub download section.
-2. Enable prereleases before searching. Both 5.1.128 and 5.1.127 are previews.
-3. Select 5.1.128 and download the bundle. The wizard uses Windows OpenSSH Client to verify the signature and checks the ZIP checksum and compatibility.
+2. Enable prereleases before searching.
+3. Select the desired version and download the bundle. The wizard uses Windows OpenSSH Client to verify the signature and checks the ZIP checksum and compatibility.
 4. Choose **Use this ZIP** to change the selection. Installation starts separately.
 
 Offline, check the cache and select the verified bundle. You can also use the folder button to select a local ZIP.
 
 ## Wi-Fi after installation
 
-With wizard 0.3.3 and bundle 5.1.128, select Wi-Fi setup only if you want to configure the access point. Use a proposed Schoolbell-XXXX name or enter your own. A blank password keeps a valid key or generates one. You can view it in Schoolbell settings over Ethernet. Select AP and open the same router address on your phone. The address assigned to the phone belongs to the phone. If the access point briefly restarts during boot, wait for reconnection. In WISP and 3G/4G use Ethernet.
+With wizard 0.3.3 and bundle 5.1.128 or later, select Wi-Fi setup only if you want to configure the access point. Use a proposed Schoolbell-XXXX name or enter your own. A blank password keeps a valid key or generates one. You can view it in Schoolbell settings over Ethernet. Select AP and open the same router address on your phone. The address assigned to the phone belongs to the phone. If the access point briefly restarts during boot, wait for reconnection. In WISP and 3G/4G use Ethernet.
 
 ## Choose your method
 
@@ -21,9 +21,11 @@ With wizard 0.3.3 and bundle 5.1.128, select Wi-Fi setup only if you want to con
 | --- | --- | --- |
 | Install OpenWrt | Embedded image; guided adapter preparation, READY, transfer and network recovery | [Setup.cmd](../tools/setup/README.md) |
 | Restore stock firmware | Embedded OEM Build250625; same guided sequence | [Setup.cmd -RestoreFactory](../tools/setup/RECOVERY.md) |
-| Install Shkolnik | Select an external ZIP; fresh installation, same-version reinstall and retry | `install.py` and instructions inside the bundle |
+| Install Shkolnik | External ZIP in wizard 0.3.3. Fresh installation, reinstall and retry | `install.py` and instructions inside the bundle |
 
 Start with the [release guide](GETTING_STARTED.en.md) for download, extraction, passwords, Reset timing and expected results. The [wizard reference](../tools/setup/gui/README.md) covers details. CLI users should follow the exact archive's instructions; a source checkout is not a ready-to-run kit.
+
+[5.1.131 and wizard 0.3.3](acceptance/preview-5.1.131.md) passed local archive validation. Device installation is pending.
 
 ## Scope and evidence
 

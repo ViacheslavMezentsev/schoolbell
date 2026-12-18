@@ -4,7 +4,7 @@
 
 ## 1. Download the files
 
-Open [v5.1.128](https://github.com/ViacheslavMezentsev/schoolbell/releases/tag/v5.1.128) and expand **Assets**. Use the wizard ZIP for Windows 11 x64. The Source code archives are for developers.
+Open [Releases](https://github.com/ViacheslavMezentsev/schoolbell/releases), select the desired version and expand **Assets**. Use the wizard ZIP for Windows 11 x64. The Source code archives are for developers.
 
 | File | Action |
 | --- | --- |
@@ -12,7 +12,7 @@ Open [v5.1.128](https://github.com/ViacheslavMezentsev/schoolbell/releases/tag/v
 | `schoolbell-v<version>-openwrt-19.07.9-ramips-mt76x8-mipsel_24kc.zip` | Keep as ZIP beside the EXE or select it with the folder button. |
 | `SHA256SUMS` and `SHA256SUMS.sig` | [Verify the two ZIPs](../packaging/release/VERIFY.md) before running them. |
 
-To [download the bundle in wizard 0.3.3](INSTALLATION.en.md), enable prereleases before searching for 5.1.128.
+To [download the bundle in wizard 0.3.3](INSTALLATION.en.md), enable prereleases before searching.
 
 Wizard 0.3.3 includes both OpenWrt and the supported factory firmware. For a manual SHA-256 check in PowerShell, run `Get-FileHash -Algorithm SHA256 "path-to-archive.zip"` and compare the result with SHA256SUMS. Verify the signature separately using the linked instructions.
 
@@ -38,7 +38,7 @@ Run `schoolbell-setup-wizard.exe` from the extracted folder, keeping all accompa
 
 1. Select a ZIP from the list or folder button and check its displayed path/version.
 2. Select the connection and enter the **root** password set in LuCI. Device checks and backups are separate optional actions.
-3. With wizard 0.3.3 and bundle 5.1.128 you can optionally set up Wi-Fi. Leave the option unchecked to preserve the existing network.
+3. With wizard 0.3.3 and bundle 5.1.128 or later you can optionally set up Wi-Fi. Leave the option unchecked to preserve the existing network.
 4. Install Shkolnik and confirm. Same-version reinstall and retry after failure are available; read the error before retrying. If flashing changed the SSH key, verify the intended device and accept its new key in the form.
 5. Wait for **INSTALL VERIFIED** and open Shkolnik using the link or button. Check version, automatic bells off and volume. Correct an invalid password in the form and retry.
 
