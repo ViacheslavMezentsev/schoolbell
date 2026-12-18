@@ -1993,9 +1993,9 @@
       "source": "docs/packages/schoolbell/TECHNICAL_SPECIFICATION.md",
       "destination": "docs/requirements/TECHNICAL_SPECIFICATION.md",
       "source_sha256": "61b760731a5c4f6c53ed67726cd8667136ee194692aa517aa2b3ded7e9f07aad",
-      "destination_sha256": "c1fa83ae7715b23df0990a8d2a54102d7c4ba9a546beaa92ee5cabed2c238593",
+      "destination_sha256": "efa9adea5bfcd77677ac87f4714b8316e21706b4c410691a28fdda7f4e893569",
       "changes": "Markdown link destinations only; original text and requirement/TC IDs preserved; owner-requested UI and size-only journal policy (5.1.31, spec 1.77); owner clarification of playback action icons (5.1.32, spec 1.78); owner-requested 64 KiB admission, safe unused-media deletion, title correction (1.79); confirmed system actions, resumable settings reset preserving media/journal, compact deletion UI (1.80); owner-approved baseline CSS palette and fixed order, spec 1.81 (documentation only); baseline CSS palette implementation, spec 1.81; insert and reorder bell rows (5.1.48); shared UI conventions and large action icons (5.1.50); triangle and bulk action icons (5.1.51); melody table add and replace (5.1.52); metadata-only melody rename (5.1.53); passive switch and IP header (5.1.56); saved volume header bar; UI consistency review and mobile layout; explicit active calendar plan requirements (spec 1.99); owner-requested AP switch and Wi-Fi settings.; post-migration: Wi-Fi device MAC requirement and guidance.",
-      "prose_sha256": "e441e0a7d440f6cd80811db41674713021b31359862ec257110fb9f3e0918209",
+      "prose_sha256": "6e238466b44f873ecf35c4f2d1c72cd52daaefa5dc4876129f15a20f7181df9d",
       "migrated_prose_sha256": "7a7b8c5652b4353f90f58c476218ca443a2dbb2be0af2516e6e735ea8fa30be5"
     },
     {
