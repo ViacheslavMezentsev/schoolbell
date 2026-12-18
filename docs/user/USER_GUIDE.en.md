@@ -136,6 +136,8 @@ player completion does not prove that speakers/amplifier have power.
 
 ## 7. Upload melodies and check space
 
+If the connection drops, wait a few seconds and refresh the melody list. If the file is missing, upload it again. If the library is still busy, let playback or other operations finish before retrying.
+
 Bundled melodies cannot be replaced or deleted. New user MP3 files are limited to
 **64 KiB (65,536 bytes) and 60 seconds**. Existing files and backups remain readable.
 
@@ -329,7 +331,9 @@ Expanded Metrics → Resources groups device model, Internet/NTP and switch/IP a
 
 ## Metrics, resources and the Pages simulator
 
-Resources show independent Internet and NTP states. Settings → Interface lets you disable the Internet probe for offline operation or change its target. An unconfirmed result means no reply from that target, not proof of an outage. NTP requires an explicit stratum event from the current service within 15 minutes. Periodic notifications do not renew confirmation. No fresh confirmation does not imply incorrect time: BusyBox does not report every successful exchange, so a stable stratum can leave synchronization unconfirmed even when it works. These indicators do not control automatic bells. Probe settings are separate from portable .sbb backups.
+Resources show independent Internet and NTP states. Settings → Interface lets you disable the Internet probe for offline operation or change its target. An unconfirmed result means no reply from that target, not proof of an outage. NTP requires an explicit stratum event from the current service within 15 minutes. Periodic notifications do not renew confirmation. Until the first confirmation the status shows that synchronization is pending. If the service reports a loss of synchronization, the status returns to pending. If no further events arrive for 15 minutes, it shows the age of the last confirmation. Hover to see the timestamp in your browser’s time zone. The service does not report every exchange, so an older event alone does not mean the clock is wrong.
+
+If the router clock leads or trails the browser by more than five seconds, Resources shows the difference. Compare both clocks with a reliable reference. The comparison is hidden for slow or stale responses and in the simulator. These indicators do not control automatic bells. Probe settings are separate from portable .sbb backups.
 
 Below Flash, saved volume is on the left and the default `/dev/dsp` controller/card name is on the right, followed by the volume bar. Missing output is explicit; other cards are not selected automatically. Volume steps from 0 to 100 % in increments of 10 map to the nearest supported gain, not measured loudness. Flash uses MiB (1024² bytes), with blue fill up to 75 %.
 

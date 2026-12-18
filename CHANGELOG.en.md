@@ -1,5 +1,10 @@
 # Changelog
 
+## Schoolbell 5.1.129 — unreleased
+
+- Resources shows the age of the last NTP confirmation and indicates how far the router clock leads or trails the browser when the difference exceeds five seconds. Clock settings and automatic bells are unchanged.
+- An interrupted MP3 transfer can be retried. Schoolbell discards the partial file once both storage locks are free and decoding has not started.
+
 ## Schoolbell 5.1.128 — prerelease, 2026-12-17
 
 - All four [release assets](https://github.com/ViacheslavMezentsev/schoolbell/releases/tag/v5.1.128) downloaded without authentication and matched the staged files. Tag and checksum signatures passed verification.

@@ -2,8 +2,8 @@
 
 ## Текущее состояние / Current state
 
-17.12.2026 — опубликован [предварительный выпуск v5.1.128](https://github.com/ViacheslavMezentsev/schoolbell/releases/tag/v5.1.128) с мастером **0.3.3**. Проверены четыре публичных файла, подписи, поиск, загрузка и кэш. [Протокол](docs/acceptance/wizard-0.3.3-github.md). Следующий шаг — проверить выбор ZIP в окне опубликованного мастера (G3).
-Release assets, signatures, discovery, download and cache passed. Interactive selection in the published wizard remains open (G3).
+18.12.2026 — на обоих стендах установлена тестовая **5.1.129**. [Результаты A2 и A3](docs/acceptance/schoolbell-5.1.129.md). Для пользователей опубликован [предварительный выпуск v5.1.128](https://github.com/ViacheslavMezentsev/schoolbell/releases/tag/v5.1.128) с мастером **0.3.3**. Проверены четыре публичных файла, подписи, поиск, загрузка и кэш. [Протокол](docs/acceptance/wizard-0.3.3-github.md). Следующий шаг — проверить выбор ZIP в окне опубликованного мастера (G3).
+Both routers run the 5.1.129 test build. [A2 and A3 results](docs/acceptance/schoolbell-5.1.129.md). Release assets, signatures, discovery, download and cache passed. Interactive selection in the published wizard remains open (G3).
 
 [История продукта](CHANGELOG.md) · [Архив памятки](docs/archive/TODO_ARCHIVE.md) · [Порядок выпуска](docs/RELEASING.md)
 
@@ -51,8 +51,8 @@ Release assets, signatures, discovery, download and cache passed. Interactive se
 | ID | Статус | Действие | Критерий готовности |
 | --- | --- | --- | --- |
 | A1 | Следующий | Локализовать отказы прежнего хаба/EHCI. [Протокол](docs/PLAYBACK_RELIABILITY.md). | Исправление проверено на проблемном сочетании; OHCI не закрывает дефект EHCI. |
-| A2 | Ожидает отдельный опыт | TC-234: свежий stratum → истечение → новое подтверждение NTP. | Все три перехода подтверждены; periodic без сети не продлевает свежесть. |
-| A3 | Следующий | Найти причину пустого замка медиатеки после запросов. | Причина воспроизводится; восстановление и конкуренция проверены, данные сохранены. |
+| A2 | Проверено на стенде | TC-234. На отдельном MR3020 прервали доступ к внешнему NTP через ПК на 15 мин 18 с. Общего доступа в Интернет не было. | Тот же ntpd прошёл stratum → unsync → stratum, кэш отразил переходы. Повторные periodic и граница 900/901 с проверены локально. |
+| A3 | Проверено на стенде | TC-190, 5.1.129. На отдельном MR3020 прервана загрузка MP3 через HTTP. Через секунду блокировка снята автоматически. | Повтор успешен, SHA-256 скачанного файла совпал. После удаления тестовой записи исходные шесть мелодий на месте. |
 | A4 | Ожидает отдельный опыт | Измерить задержку от нажатия до слышимого звонка. | Замер включает браузер и USB, а не только запуск процесса. |
 
 ## S — сценарии и данные / Workflows and data
