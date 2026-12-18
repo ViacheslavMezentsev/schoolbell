@@ -3,9 +3,48 @@ local M={}
 -- LuCI request sources and response sinks may yield on Lua 5.1.
 local protect=require('luci.util').copcall
 local L=require('schoolbell.media_library');local C=require('schoolbell.media_codec')
+-- Only the streaming phase has no child process. Its owner holds both
+-- storage locks from before marker creation until after marker removal.
+local receiving='/receiving-v1'
+local function private_dir(fs,path)
+ local st=fs.lstat(path)
+ return st and st.type=='dir' and st.uid==require('nixio').getuid()
+  and tonumber(tostring(st.modedec),8)%512==448
+end
+function M.recover_upload()
+ local fs=require('nixio.fs')
+ local gate=require('schoolbell.sound_test').lock
+ local marker=gate..receiving
+ if not private_dir(fs,gate) or not private_dir(fs,marker) then return false end
+ local editor=require('schoolbell.automatic_store').root
+ local ef,mf
+ local ok=pcall(function()
+  local storage=require('schoolbell.media_fs')
+  ef=storage.new(editor)
+  mf=storage.new(L.root)
+  -- A competing recovery or the original writer may have finished.
+  assert(private_dir(fs,gate) and private_dir(fs,marker))
+  local it=assert(fs.dir(gate))
+  assert(it()=='receiving-v1' and not it())
+  assert(not ef.stat('package.pending') and not ef.stat('import.pending'))
+  local part=mf.stat('upload.part')
+  if part then
+   assert(part.type=='reg' and part.size<=L.max_upload_bytes)
+   mf.unlink('upload.part')
+   mf.sync('')
+  end
+  assert(fs.rmdir(marker))
+  assert(fs.rmdir(gate))
+ end)
+ if mf and not pcall(mf.close) then ok=false end
+ if ef and not pcall(ef.close) then ok=false end
+ return ok
+end
 local function session(fn,lock_editor)
  local n,fs=require('nixio'),require('nixio.fs');local lock=require('schoolbell.sound_test').lock
- if not fs.mkdir(lock,700)then return {ok=false,code='busy'}end
+ if not fs.mkdir(lock,700) then
+  if not M.recover_upload() or not fs.mkdir(lock,700) then return {ok=false,code='busy'} end
+ end
  local backend,library,editorfs;local keep=false
  local ok,value=protect(function()
   local editor=require('schoolbell.automatic_store').root or '/etc/schoolbell-editor'
@@ -167,21 +206,30 @@ function M.upload(args,source)
   local free,capacity=fs.space();if free<2*args.size+65536+math.max(524288,math.ceil(capacity/10))then return {ok=false,code='space'}end
   -- An earlier failed request cannot still own this gate. Remove only its staging file.
   if fs.stat('upload.part')then fs.unlink('upload.part');fs.sync('')end
-  local path=L.root..'/upload.part';local file=assert(io.open(path,'wb'))
+  local system=require('nixio.fs')
+  local marker=require('schoolbell.sound_test').lock..receiving
+  assert(system.mkdir(marker,700))
+  local marked=true
+  local path=L.root..'/upload.part';local file
   local uncertain=false
   local ok,result=protect(function()
+   file=assert(io.open(path,'wb'))
    local bytes=0
    while true do local chunk,err=source();assert(not err,'upload interrupted');if not chunk then break end
     assert(type(chunk)=='string' and #chunk>0 and #chunk<=16384,'chunk');bytes=bytes+#chunk
     assert(bytes<=args.size,'upload too large');assert(file:write(chunk),'write')
    end
    assert(file:close());file=nil;assert(bytes==args.size,'upload truncated');fs.sync('upload.part')
-   local audio=require('schoolbell.mp3').inspect(path);M.decode(path,function()uncertain=true;retain()end)
+   local audio=require('schoolbell.mp3').inspect(path)
+   -- From this point the decoder may outlive its parent. Fail closed.
+   assert(system.rmdir(marker));marked=false
+   M.decode(path,function()uncertain=true;retain()end)
    assert(not A.decode(A.raw()).enabled,'automatic changed')
    local value=lib.replace(args.id,args.name,args.generation,args.operation,path,audio,args.title)
    return {ok=value.status=='saved',code=value.status,generation=value.generation,operation_id=value.operation_id,revision=value.revision,cleanup=value.cleanup,media_id=args.id}
   end)
   if file then file:close()end
+  if marked then assert(system.rmdir(marker)) end
   -- Preserve evidence when outcome of a decoder process is uncertain.
   if not uncertain and fs.stat('upload.part')then fs.unlink('upload.part');fs.sync('')end
   if not ok then return {ok=false,code='rejected'}end

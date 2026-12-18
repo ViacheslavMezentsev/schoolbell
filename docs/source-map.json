@@ -518,7 +518,7 @@
       "destination": "packaging/openwrt/root/usr/lib/lua/schoolbell/media_web.lua",
       "source_sha256": "3a7631ec0cc1265720ba70bb0e8cf462e8d31f76e7401de4b158bc66690016f4",
       "changes": "none; owner-requested 64 KiB admission, safe unused-media deletion, title correction (1.79); fast advisory media listing, authoritative checks retained for deletion; metadata-only melody rename (5.1.53)",
-      "destination_sha256": "0032630fa6b69232d7302ed61ae0f98151b26ed511415b496263b7280a26bcdd"
+      "destination_sha256": "7effaba9475edd613fb72e0a9e12b5e67496fd93dfd5dc50d4a8e4d8cc880602"
     },
     {
       "source": "packages/schoolbell/router-page/root/usr/lib/lua/schoolbell/plan_export_web.lua",
@@ -546,7 +546,7 @@
       "destination": "packaging/openwrt/root/usr/sbin/schoolbell-auto",
       "source_sha256": "9ef66a98ac6fb710f9b1b13d5997b3cdf6b1271d0f2c99d172ed3bc09b55d907",
       "changes": "none; owner-requested UI and size-only journal policy (5.1.31, spec 1.77); confirmed system actions, resumable settings reset preserving media/journal, compact deletion UI (1.80)",
-      "destination_sha256": "4118b1e8fdfc1c33fdabc2b1039220df2f7212a0677fb8de74a7b23865a95b82"
+      "destination_sha256": "995ae6e57dd160551c22a2d150ec98fe8a73fc0d1f29dd2a355145c780243f4c"
     },
     {
       "source": "packages/schoolbell/router-page/root/usr/sbin/schoolbell-package",
@@ -770,7 +770,7 @@
       "destination": "tests/test-media-manager.sh",
       "source_sha256": "2ea0b782795337e44a8af8efc4579cdf0667486d05be58303fd3e5b78342301a",
       "changes": "adapted; review destination against pinned source; passive switch and IP header (5.1.56); AP switch Wi-Fi policy; owner-requested AP switch and Wi-Fi settings.",
-      "destination_sha256": "770fb38f085f460bc867cb101efb69187b2e0ae815ccffe148028640281a638e"
+      "destination_sha256": "8382c42e71b24ac7008e27685118a9c3909eed8a7a3c2c5e2f175d33adbee7fd"
     },
     {
       "source": "packages/schoolbell/tests/test_annual_editor.lua",
@@ -980,7 +980,7 @@
       "destination": "tests/test_media_web.lua",
       "source_sha256": "bb76b305eec591e51011e13071815df2217093ab9a4f900a708c625c15f5fd89",
       "changes": "adapted; review destination against pinned source; owner-requested 64 KiB admission, safe unused-media deletion, title correction (1.79); fast advisory media listing, authoritative checks retained for deletion; metadata-only melody rename (5.1.53)",
-      "destination_sha256": "1cccec1b876c493384be789821bfcb2bad16ef566e0153e94a5eec9f6e50fd5a"
+      "destination_sha256": "45f8bc04866a8588269d384912bb7aee04a7bb6544426ed3a806dc8c9dea59be"
     },
     {
       "source": "packages/schoolbell/tests/test_metadata_progress.lua",
@@ -1141,7 +1141,7 @@
       "destination": "packaging/openwrt/package/CONTROL/control",
       "source_sha256": "8183c1fee37c5c6579f32cc2570317640935b5a2598495d8bbb4081e6bb78141",
       "changes": "adapted; review destination against pinned source; default audio status and blue Flash (5.1.29); wider header and CSS cache key (5.1.30); owner-requested UI and size-only journal policy (5.1.31, spec 1.77); owner clarification of playback action icons (5.1.32, spec 1.78); collapsed manual sound check, version 5.1.33; version 5.1.34; version 5.1.35; owner-requested 64 KiB admission, safe unused-media deletion, title correction (1.79); fast advisory media listing, authoritative checks retained for deletion; confirmed system actions, resumable settings reset preserving media/journal, compact deletion UI (1.80); 5.1.39 lazy backup status check and release notes; 5.1.40 initial page-load performance; 5.1.41 startup priority and shared Actions column; 5.1.42 reduced action spacing; 5.1.43 playback icon size; 5.1.44 approved contrast palette; schoolbell feedback issue forms and RU/EN guide links (5.1.45); device-local header date (5.1.46); consistent delete icons and centered headings (5.1.47); insert and reorder bell rows (5.1.48); shared UI conventions and large action icons (5.1.50); triangle and bulk action icons (5.1.51); melody table add and replace (5.1.52); metadata-only melody rename (5.1.53); LuCI rename query encoding (5.1.54); MP3 upload save icon (5.1.55); passive switch and IP header (5.1.56); saved volume header bar; UI consistency review and mobile layout",
-      "destination_sha256": "84881b20a8354350c9e0188f138f88343489ad967a112af066dc21edd07f43aa"
+      "destination_sha256": "19d8ca41fcf20c88770215b84ba4e5ebad53fff930ca8a43cb5f69a348fc393e"
     },
     {
       "source": "pkg-schoolbell/CONTROL/postinst",

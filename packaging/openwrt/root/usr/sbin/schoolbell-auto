@@ -191,7 +191,13 @@ local function tick()
  end
  status(v)
 end
+local function recover_upload()
+ if fs.lstat(Player.lock..'/receiving-v1') then
+  require('schoolbell.media_web').recover_upload()
+ end
+end
 while true do
+ pcall(recover_upload)
  local ok=pcall(tick)
  if not ok then pcall(status,{ok=false,state='executor_error'}) end
  n.nanosleep(1,0)

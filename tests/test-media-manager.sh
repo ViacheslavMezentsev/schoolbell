@@ -56,6 +56,7 @@ lua5.1 tests/test_media_http.lua
 
 mkdir -m 700 "$build/web-library"
 lua5.1 tests/test_media_web.lua "$build/web-library"
+python3 tests/test_media_interruption.py "$build"
 
 mkdir -m 700 "$build/backup"
 lua5.1 tests/test_backup.lua "$build/backup"
