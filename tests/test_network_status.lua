@@ -11,7 +11,13 @@ assert(M.ntp_state(true,'1:11',e,'b',110).state=='waiting')
 assert(M.ntp_state(true,'1:10',e,'b',99).state=='waiting')
 assert(M.ntp_state(true,'1:10',e,'b',1000).state=='synced')
 assert(M.ntp_state(true,'1:10',e,'b',1001).state=='waiting')
-e.stratum=16;assert(M.ntp_state(true,'1:10',e,'b',110).state=='waiting');e.stratum=2
+for _,level in ipairs({0,1.5,16}) do
+ e.stratum=level
+ local invalid=M.ntp_state(true,'1:10',e,'b',110)
+ assert(invalid.state=='waiting' and not invalid.confirmed_epoch)
+end
+e.stratum=2
+assert(M.ntp_state(true,'1:10',e,'b',1001).confirmed_epoch==42)
 local cfg={enabled=true,host='1.1.1.1',valid=true}
 local c={boot='b',uptime=100,host=cfg.host,enabled=true,reachable=true,ntp={state='synced',age_seconds=10,confirmation='stratum'}}
 assert(M.cache_state(c,cfg,'b',110).internet.state=='available')

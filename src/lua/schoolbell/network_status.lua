@@ -59,8 +59,9 @@ function M.ntp_state(enabled,process,event,boot,up)
  if process=='' then return {state='stopped'}end
  if type(event)~='table' or event.boot~=boot or event.process~=process or type(event.uptime)~='number' or up<event.uptime then return {state='waiting'}end
  local age=math.floor(up-event.uptime)
- local synced=event.action=='stratum' and age<=M.ntp_ttl and type(event.stratum)=='number' and event.stratum>=1 and event.stratum<=15
- return {state=synced and 'synced' or 'waiting',age_seconds=age,confirmed_epoch=event.action=='stratum' and event.epoch or nil,confirmation=event.action}
+ local valid=event.action=='stratum' and type(event.stratum)=='number' and event.stratum%1==0 and event.stratum>=1 and event.stratum<=15
+ local synced=valid and age<=M.ntp_ttl
+ return {state=synced and 'synced' or 'waiting',age_seconds=age,confirmed_epoch=valid and event.epoch or nil,confirmation=event.action}
 end
 function M.cache_state(cache,cfg,boot,up)
  local out={config=cfg,internet={state=cfg.enabled and 'checking' or 'disabled'},ntp={state='unknown'}}
