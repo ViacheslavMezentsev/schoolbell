@@ -39,6 +39,25 @@ network connections disabled, and the worker rejected a damaged copy.
 В этой проверке не проходили GUI вручную и не обращались к роутерам. Стендовые результаты ниже относятся к локальным сборкам.
 This check covered the release worker only. Interactive GUI and device tests were outside its scope. Bench results below apply to local builds.
 
+## G3 — выбор комплекта / Bundle selection
+
+18.12.2026 · Windows · опубликованный мастер 0.3.3 · PASS
+
+1. Выбрали локальный ZIP 5.1.127 рядом с EXE. Поиск предварительных выпусков и скачивание 5.1.128 сохранили этот выбор.
+2. Мастер подтвердил подпись, SHA-256 и совместимость. После «Использовать этот ZIP» форма показала 5.1.128 и путь в `release-cache`.
+3. Снова выбрали 5.1.127. «Проверить кэш (без сети)» подтвердило подпись и суммы без смены выбора. «Использовать из кэша» выбрало тот же ZIP 5.1.128.
+
+В журнале четыре результата `ZIP VERIFIED` в порядке 127 → 128 → 127 → 128.
+Версия на кнопке установки, сохранённый путь и SHA-256 файла совпали с выбранным выпуском.
+Сеть Windows не отключали. К роутерам не подключались, установку не запускали.
+
+The published Windows wizard 0.3.3 passed G3. Preview search and download kept the local
+5.1.127 ZIP selected. After signature, SHA-256 and compatibility checks, explicitly selecting
+the download switched the form to 5.1.128 in `release-cache`. After reselecting 5.1.127,
+cache validation preserved that choice until the user selected the cached bundle.
+Both paths selected the same 5.1.128 ZIP. The install button, saved path and file digest
+matched the release. Windows networking stayed enabled. No router access or installation.
+
 ## Локальная сборка / Local build
 
 Локальная проверка 28.11.2026. Это рабочая сборка, не опубликованный релиз.
@@ -69,11 +88,11 @@ Tests cover release filtering, bounded requests, network failures, signed metada
 corruption, retry and offline cache verification. QML tests exercise both themes
 and explicit selection. The public 5.1.127 bundle was downloaded without a token.
 
-## Границы / Limits
+## Границы локальной проверки 28.11.2026 / Local test limits on 28 November 2026
 
 Автоматические проверки QML не заменяют визуальную приёмку окончательного ZIP.
 Окно собранного 0.3.3 запущено; инструмент управления окнами завершался с ошибкой,
-поэтому интерактивный проход через его кнопки пока не подтверждён.
+поэтому интерактивный проход через его кнопки тогда не был подтверждён.
 Не выполнялись прошивка, установка пакетов или повторная аппаратная приёмка.
 
 The built window starts; desktop automation failed to initialise, so interactive
