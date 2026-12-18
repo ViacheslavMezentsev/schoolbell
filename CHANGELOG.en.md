@@ -1,5 +1,9 @@
 # Changelog
 
+## Schoolbell 5.1.130 — unreleased
+
+- The collapsed bell settings now show “Quiet day” after a settings reset. The Pages demo shows the same summary when Quiet day is selected.
+
 ## Schoolbell 5.1.129 — unreleased
 
 - Resources shows the age of the last NTP confirmation and indicates how far the router clock leads or trails the browser when the difference exceeds five seconds. Clock settings and automatic bells are unchanged.

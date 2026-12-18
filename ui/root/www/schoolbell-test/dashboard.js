@@ -269,8 +269,9 @@
   var draft=editor.draft,annual=draft.mode==='annual';
   var source=annual?(draft.plans || []).find(function(p){return p.id===draft.active_plan;}):
    draft.schedules.find(function(s){return s.id===draft.fixed_schedule;});
+  var name=!annual && draft.fixed_schedule==='quiet'?'Тихий день':source && source.name;
   show('summary-bells',[
-   (annual?'План':'Расписание')+' «'+(source?source.name:'не выбран')+'»',
+   name?(annual?'План':'Расписание')+' «'+name+'»':(annual?'План не выбран':'Расписание не выбрано'),
    'Громкость '+text('audio-volume'),
    'Предзвонок за '+draft.pre_minutes+' мин',
    editor.dirty?'Есть несохранённые изменения':''
