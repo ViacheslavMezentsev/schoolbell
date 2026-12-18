@@ -15,6 +15,7 @@ check-site:
 	python3 scripts/build-site.py
 	python3 scripts/test-site.py
 	SCHOOLBELL_UI_DIR=out/site/assets node scripts/test-schoolbell-settings-summary.js
+	SCHOOLBELL_UI_DIR=out/site/assets node scripts/test-schoolbell-routes.js
 	node scripts/test-site-demo.js
 	node scripts/test-demo-storage.js
 	node scripts/test-site-portable.js

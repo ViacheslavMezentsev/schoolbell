@@ -62,7 +62,9 @@ mkdir -m 700 "$build/backup"
 lua5.1 tests/test_backup.lua "$build/backup"
 
 mkdir -m 700 "$build/plan-import"
-lua5.1 tests/test_plan_import.lua "$build/plan-import"
+SCHOOLBELL_PALETTE_SBP="$build/palette.sbp" node scripts/test-site-portable.js
+lua5.1 tests/test_plan_import.lua "$build/plan-import" "$build/palette.sbp" "$build/restored.json"
+SCHOOLBELL_PALETTE_DRAFT="$build/restored.json" node scripts/test-schoolbell-routes.js
 mkdir -m 700 "$build/plan-web"
 lua5.1 tests/test_plan_import_web.lua "$build/plan-web"
 lua5.1 tests/test_plan_import_http.lua

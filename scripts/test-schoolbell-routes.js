@@ -41,7 +41,7 @@ function fixture(storage={},initialRevision="r1",loadCodes=[],seed){
  vm.createContext(ctx);for(const file of ['ranges.js','automatic.js','schedules.js'])vm.runInContext(fs.readFileSync(path.join(ui,file),'utf8'),ctx);
  x.tick=async()=>{for(let i=0;i<20;i++)await Promise.resolve();};x.poll=async()=>{for(const f of intervals)await f();await x.tick();};
  x.retry=async()=>{assert(delays.length);delays.shift()();await x.tick();};
- x.day=()=>all.filter(e=>e.dataset.date==='2026-01-01' && !e.detached).at(-1);
+ x.day=(date='2026-01-01')=>all.filter(e=>e.dataset.date===date && !e.detached).at(-1);
  x.brush=name=>get('plan-legend').children.find(e=>e.textContent===name);
  return x;
 }
@@ -50,7 +50,49 @@ function fixture(storage={},initialRevision="r1",loadCodes=[],seed){
  const spec=fs.readFileSync(path.join(root,'docs/requirements/TECHNICAL_SPECIFICATION.md'),'utf8');
  const baseline=Array.from(spec.matchAll(/\| (\d+) \| `([a-z]+)` \| `(#[0-9A-F]{6})` \|/g),m=>({id:Number(m[1]),name:m[2],hex:m[3].toLowerCase()}));
  assert.equal(baseline.length,16);
+ if(process.env.SCHOOLBELL_PALETTE_DRAFT){
+  const restored=fixture({},'r1',[],JSON.parse(fs.readFileSync(process.env.SCHOOLBELL_PALETTE_DRAFT,'utf8')));
+  await restored.tick();
+  for(let i=0;i<16;i++){
+   const day=restored.day('2026-01-'+String(i+1).padStart(2,'0'));
+   assert.strictEqual(day.style.background,baseline[15-i].hex);
+  }
+  assert(!baseline.some(c=>c.hex===restored.day('2026-01-17').style.background));
+  console.log('PASS TC-195: restored calendar matches the specification on 16 days plus quiet');
+ }
  const palette=fixture();await palette.tick();
+ // TC-195: creating and copying use the first unused ID. Deletion never compacts colors.
+ {
+  let page=fixture();await page.tick();
+  const select=async id=>{
+   const field=page.get('schedule-select');
+   field.value=id;await field.fire('change');
+  };
+  const chosen=n=>assert.strictEqual(page.get('schedule-colors').children[n-1]['aria-pressed'],'true');
+  const saveAndReopen=async expected=>{
+   await page.get('schedule-save').click();await page.tick();
+   assert.equal(page.saves.length,1);assert.equal(page.posts.length,0);
+   assert.deepStrictEqual(Object.fromEntries(page.data.schedules.map(s=>[s.id,s.color])),expected);
+   page=fixture({},page.rev,[],page.data);await page.tick();
+   for(const [id,n] of Object.entries(expected)){
+    await select(id);chosen(n);
+    assert.equal(page.get('schedule-select').style.borderLeft,'10px solid '+baseline[n-1].hex);
+   }
+  };
+  await page.get('schedule-add').click();chosen(2);
+  const added=page.get('schedule-select').value;
+  await page.get('schedule-colors').children[15].click();
+  await page.get('schedule-copy').click();chosen(2);
+  const copy=page.get('schedule-select').value;
+  assert.notEqual(copy,added);
+  await saveAndReopen({s:1,[added]:16,[copy]:2});
+  await select(copy);await page.get('schedule-colors').children[11].click();
+  await select(added);await page.get('schedule-delete').click();
+  await saveAndReopen({s:1,[copy]:12});
+  await page.get('schedule-add').click();chosen(2);
+  await saveAndReopen({s:1,[copy]:12,[page.get('schedule-select').value]:2});
+  console.log('PASS TC-195: first free color, independent copy, deletion, reuse and reopen');
+ }
  // TC-207: the open calendar is independent of the saved source of bells.
  {
   const plans=['a','b'].map((id,i)=>({id,name:id.toUpperCase(),start:'2026-01-0'+(i+1),end:'2026-01-0'+(i+1),schedule_ids:['s'],days:'A'}));

@@ -58,6 +58,42 @@ do
  assert(not A.decode(ed.read(A.name,A.max_bytes)).enabled);ed.close()
  print('PASS TC-209 import adds a plan without replacing A/B, fixed selection or starting the worker')
 end
+-- TC-195: take the actual Pages file through the device importer and backup.
+if arg[2] then
+ local B=require('schoolbell.backup')
+ local function backup(path)
+  return B.new(F.new(path..'/editor',host,true),F.new(path..'/media',host),path..'/media',{timezone='UTC',now=1792890000})
+ end
+ local function reload(path)
+  local e=F.new(path..'/editor',host);local current=S.load(e);e.close()
+  assert(current.ok and #current.data.schedules==16 and #current.data.plans==1)
+  local plan=current.data.plans[1];local by_id={}
+  assert(plan.days=='ABCDEFGHIJKLMNOP.' and #plan.schedule_ids==16)
+  for _,s in ipairs(current.data.schedules)do by_id[s.id]=s end
+  for i,id in ipairs(plan.schedule_ids)do
+   local s=assert(by_id[id]);assert(s.name=='Color '..i and s.color==17-i)
+  end
+  return C.encode(current.data)
+ end
+ local file=assert(io.open(arg[2],'rb'));local payload=file:read('*a');file:close()
+ local src=dirs('palette');local input=incoming(src,payload);local service=open(src)
+ local preview,token=service.preview(op,input,names)
+ assert(preview.state=='preview' and token,C.encode(preview))
+ assert(service.commit(op,preview.preview_token,token,input).state=='committed');service.close()
+ local saved=reload(src)
+ local b=backup(src);local chunks={}
+ assert(b.export(function(chunk)chunks[#chunks+1]=chunk end).ok);b.close()
+ local archive=table.concat(chunks);local at=1
+ local function read()
+  if at>#archive then return nil end
+  local chunk=archive:sub(at,at+1023);at=at+#chunk;return chunk
+ end
+ local dst=dirs('restored-palette');local target=backup(dst)
+ assert(target.restore(string.rep('c',32),read,#archive).ok);target.close()
+ local restored=reload(dst);assert(restored==saved)
+ if arg[3] then local out=assert(io.open(arg[3],'wb'));out:write(restored);out:close() end
+ print('PASS TC-195: 16 color IDs and plan references after Pages import, reload and backup restore')
+end
 for _,point in ipairs({'staged','intent','media','draft','verified','receipt','complete'})do
  local p=dirs('fault-'..point);local old=seed(p);local admitted=incoming(p);local api=open(p,function(at)if at==point then error('injected crash')end end)
  local response,proof=api.preview(op,admitted,names);local done=api.commit(op,response.preview_token,proof,admitted);api.close()

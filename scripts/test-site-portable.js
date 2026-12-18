@@ -15,6 +15,22 @@ const empty={...clone(source),draft:{...clone(draft),schedules:[],plans:[],mode:
 const names={plans:{},schedules:{}};
 async function rejected(p,code){await assert.rejects(p,e=>e.message===code);}
 (async()=>{
+ // TC-195: colors run backwards so that reassignment by position cannot pass.
+ const schedules=Array.from({length:16},(_,i)=>({id:'s'+(i+1),name:'Color '+(i+1),color:16-i,rows:[]}));
+ const plan={id:'palette',name:'Palette',start:'2026-01-01',end:'2026-01-17',schedule_ids:schedules.map(s=>s.id),days:'ABCDEFGHIJKLMNOP.'};
+ const palette=await api.exportFile({...source,draft:{...draft,schedules,plans:[plan]}},['palette'],'UTC');
+ const read=await api.readFile(palette),preview=api.preview(read,empty,'UTC',names,false);
+ assert(preview.ok,JSON.stringify(preview.blockers));
+ for(const data of [read.summary,preview.candidate]){
+  const p=data.plans[0];
+  assert.strictEqual(p.days,plan.days);assert.strictEqual(p.schedule_ids.length,16);
+  p.schedule_ids.forEach((id,i)=>{
+   const s=data.schedules.find(item=>item.id===id);
+   assert.strictEqual(s.name,'Color '+(i+1));assert.strictEqual(s.color,16-i);
+  });
+ }
+ if(process.env.SCHOOLBELL_PALETTE_SBP)fs.writeFileSync(process.env.SCHOOLBELL_PALETTE_SBP,Buffer.from(await palette.arrayBuffer()));
+ console.log('PASS TC-195: Pages export and preview preserve all 16 color IDs and quiet day');
  const before=JSON.stringify(source),blob=await api.exportFile(source,['school'],'Asia/Yekaterinburg'),decoded=await api.readFile(blob);
  if(process.argv[2])fs.writeFileSync(process.argv[2],Buffer.from(await blob.arrayBuffer()));
  assert.equal(JSON.stringify(source),before);assert.equal(decoded.summary.plans[0].days,'A.A');assert.equal(decoded.summary.schedules[0].color,5);

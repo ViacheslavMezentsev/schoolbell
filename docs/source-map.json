@@ -770,7 +770,7 @@
       "destination": "tests/test-media-manager.sh",
       "source_sha256": "2ea0b782795337e44a8af8efc4579cdf0667486d05be58303fd3e5b78342301a",
       "changes": "adapted; review destination against pinned source; passive switch and IP header (5.1.56); AP switch Wi-Fi policy; owner-requested AP switch and Wi-Fi settings.",
-      "destination_sha256": "8382c42e71b24ac7008e27685118a9c3909eed8a7a3c2c5e2f175d33adbee7fd"
+      "destination_sha256": "ac92102c7f030e883b688958717443b1826bd0c349d9b5d1e6e07ed7492a0f79"
     },
     {
       "source": "packages/schoolbell/tests/test_annual_editor.lua",
@@ -1036,7 +1036,7 @@
       "destination": "tests/test_plan_import.lua",
       "source_sha256": "0ac455b3677e89530c63bbaf5e9541c04cce104d6ad5eb491aef43fea8b66280",
       "changes": "adapted; review destination against pinned source",
-      "destination_sha256": "a0b27f11ebe71f178d93692f8d87517008c8721b099b129be9c3e6251cd9af3a"
+      "destination_sha256": "7b10250e8bcef7b51ced2825b7c6a49e3a602790ba4edbeba782baa7e81b620f"
     },
     {
       "source": "packages/schoolbell/tests/test_plan_import_http.lua",
@@ -1274,7 +1274,7 @@
       "destination": "scripts/test-schoolbell-routes.js",
       "source_sha256": "44039356f5822154bf05e200d93c5e6bc0f5959e73dc452f49c401b96126e8ec",
       "changes": "adapted; review destination against pinned source; owner-requested UI and size-only journal policy (5.1.31, spec 1.77); confirmed system actions, resumable settings reset preserving media/journal, compact deletion UI (1.80); 5.1.41 startup priority and shared Actions column; TC-195 normative palette regression; insert and reorder bell rows (5.1.48)",
-      "destination_sha256": "88004a9e2f096c1749ca471c06c93d9ca67f2e14d177a6c5ace64f03a9e11686"
+      "destination_sha256": "f024e57e40a1c68ee4eeccd52b35a693a06b3c32f7795fd3ab1bcd2dbda9c237"
     },
     {
       "source": "scripts/test-schoolbell-row-preview.js",
@@ -1316,7 +1316,7 @@
       "destination": "scripts/test-site-portable.js",
       "source_sha256": "ee104300c78382e0f62db5471b519a2f45e3f47e901b42cc667aab9a363667bb",
       "changes": "adapted; review destination against pinned source",
-      "destination_sha256": "f2ebe9912b871ac571c64b67d2628ab66b90ac6c26ce826a6b71f0778293b628"
+      "destination_sha256": "f23e94aef4fb813181322dce6887ab6e13b303bb0806d0b5c62c45048b4885f8"
     },
     {
       "source": "scripts/verify-schoolbell.py",
