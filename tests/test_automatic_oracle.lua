@@ -32,3 +32,55 @@ assert(#assert(A.events(d,'2026-10-24'))==0)
 assert(#assert(A.events(d,'2026-10-26'))==0)
 assert(#assert(A.events(d,'2027-10-25'))==0)
 print('PASS annual quiet/unassigned dates and no automatic yearly repeat')
+
+-- TC-207. A and the fixed schedule are audible, but only B is selected.
+local f=assert(io.open('tests/selected-plan.json','rb'))
+local raw=f:read('*a');f:close()
+local plan=assert(S.validate(raw))
+assert(plan.active_plan=='b')
+plan.active_plan='a'
+assert(#assert(A.events(plan,'2026-12-30'))==2)
+plan.active_plan='b'
+
+-- Literal civil times, kinds, rows, media and source dates, independent of preview.
+local early={'00:03','main','early','0'}
+local lesson={'08:30','main','lesson','1'}
+local days={
+ {'2026-12-30','quiet'},
+ {'2026-12-31','day',early,lesson,{'23:58','pre','early','test','2027-01-01'}},
+ {'2027-01-01','day',early,lesson},
+ {'2027-01-02','quiet'},
+ {'2027-01-03','day',early,lesson},
+ {'2027-01-04','quiet'}
+}
+local start=os.time{year=2026,month=12,day=30,hour=0,min=0,sec=0}
+local engine=A.new(start-1,0,0)
+for i,day in ipairs(days)do
+ local date=day[1]
+ local preview=S.preview(raw,date)
+ assert(preview.ok and preview.selected_schedule==day[2],date)
+ local events=assert(A.events(plan,date))
+ assert(#events==#day-2 and #preview.events==#events,date)
+ for j,event in ipairs(events)do
+  local t=day[j+2]
+  local expected={date=date,time=t[1],kind=t[2],row_id=t[3],media=t[4],
+                  origin_date=t[5] or date,schedule_id='day'}
+  for k,v in pairs(expected)do
+   assert(event[k]==v and preview.events[j][k]==v,date..' '..t[1]..' '..k)
+  end
+  assert(os.date('%Y-%m-%d %H:%M:%S',event.utc)==date..' '..t[1]..':00')
+ end
+ -- Keep one worker across all midnights. The test runner sets TZ=UTC.
+ local first=start+(i-1)*86400
+ local count=0
+ for now=first,first+86399 do
+  local due,skip=engine.step(now,now-start+1,events,false)
+  assert(not skip)
+  if due then
+   count=count+1
+   assert(due==events[count] and now==due.utc,date)
+  end
+ end
+ assert(count==#events,date)
+end
+print('PASS TC-207 selected B: 6 simulated days, 6 main + 1 pre, no events outside B or on quiet day')

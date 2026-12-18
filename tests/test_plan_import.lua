@@ -39,6 +39,25 @@ local names=C.decode('{"plans":{},"schedules":{}}')
 local p=dirs('roundtrip');local old=seed(p);local admitted=incoming(p);local api=open(p);local result,proof=api.preview(op,admitted,names);assert(result.state=='preview'and proof)
 assert(api.commit(op,result.preview_token,proof,admitted).state=='committed');assert(api.commit(op,result.preview_token,proof,admitted).state=='committed');api.close();verify(p,old)
 print('PASS add-only import: academic/cross-year plan, disabled media dependency, free slot, preserved old plans/audio/settings, replay receipt, auto off')
+-- TC-209: importing a third plan must not select it or change A/B.
+do
+ local path=dirs('selected-b');local draft=seed(path)
+ local ed=F.new(path..'/editor',host)
+ draft.mode='annual';draft.active_plan='b';draft.fixed_schedule='existing'
+ draft.plans[2]={id='b',name='Plan B',start='2026-02-01',['end']='2026-02-01',schedule_ids={'existing'},days='A'}
+ local saved=S.save(ed,C.encode(draft),S.load(ed).revision);assert(saved.ok);ed.close()
+ local input=incoming(path);local service=open(path)
+ local preview,proof=service.preview(op,input,names);assert(preview.state=='preview' and proof)
+ assert(service.commit(op,preview.preview_token,proof,input).state=='committed');service.close()
+ ed=F.new(path..'/editor',host)
+ local after=S.load(ed).data
+ assert(after.mode=='annual' and after.active_plan=='b' and after.fixed_schedule=='existing')
+ assert(#after.plans==3 and #after.schedules==2 and S.selected_plan(after).name=='Plan B')
+ for i=1,2 do assert(C.encode(after.plans[i])==C.encode(draft.plans[i])) end
+ assert(C.encode(after.schedules[1])==C.encode(draft.schedules[1]))
+ assert(not A.decode(ed.read(A.name,A.max_bytes)).enabled);ed.close()
+ print('PASS TC-209 import adds a plan without replacing A/B, fixed selection or starting the worker')
+end
 for _,point in ipairs({'staged','intent','media','draft','verified','receipt','complete'})do
  local p=dirs('fault-'..point);local old=seed(p);local admitted=incoming(p);local api=open(p,function(at)if at==point then error('injected crash')end end)
  local response,proof=api.preview(op,admitted,names);local done=api.commit(op,response.preview_token,proof,admitted);api.close()

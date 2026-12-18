@@ -791,14 +791,14 @@
       "destination": "tests/test_automatic.lua",
       "source_sha256": "aee516ecfed63a09dcd3cd4c8c0b4a0f64daf6cc24c3c436ef80c58cb219ac6a",
       "changes": "adapted; review destination against pinned source",
-      "destination_sha256": "1b3676165d57eb8d6544d868e8287c290dbe120863fe1f51a777555f674568f6"
+      "destination_sha256": "9503c621078d5bf9b7f599ffbd9d0cb395f78bc613aee7a3e92266711b152a28"
     },
     {
       "source": "packages/schoolbell/tests/test_automatic_oracle.lua",
       "destination": "tests/test_automatic_oracle.lua",
       "source_sha256": "cdc9450effe65cb340a3d9d475045b73585e60c9b14f2cecce9ab5914660f2f3",
       "changes": "none",
-      "destination_sha256": "4dec995a21a8d1120a54edb2035b1e23aa2f2626dde2c46265c1c87002141898"
+      "destination_sha256": "427655fcfc37d0821cf42bd6a96b04b6cc66b4f1c980345c9a25a467f7cb7ad3"
     },
     {
       "source": "packages/schoolbell/tests/test_automatic_service.lua",
@@ -826,7 +826,7 @@
       "destination": "tests/test_backup.lua",
       "source_sha256": "cabe78f808ebbdf22558ee3268df76d437ee102dd83cfaee361a52a9a1d09b81",
       "changes": "adapted; review destination against pinned source",
-      "destination_sha256": "594c76de2bc7d9980773d18815ad1da7a4e24506104d4cc3f2cd56b3bc48aabc"
+      "destination_sha256": "2eb4661f3424feb2856254b5603beff69d6c5c6e3c4b7569e5d2adcbd4153f1d"
     },
     {
       "source": "packages/schoolbell/tests/test_backup_http.lua",
@@ -1036,7 +1036,7 @@
       "destination": "tests/test_plan_import.lua",
       "source_sha256": "0ac455b3677e89530c63bbaf5e9541c04cce104d6ad5eb491aef43fea8b66280",
       "changes": "adapted; review destination against pinned source",
-      "destination_sha256": "bbf78bfbd57adfb0faf0727d73a762bfe296ca03451743175495f5f2902b8215"
+      "destination_sha256": "a0b27f11ebe71f178d93692f8d87517008c8721b099b129be9c3e6251cd9af3a"
     },
     {
       "source": "packages/schoolbell/tests/test_plan_import_http.lua",
@@ -1099,7 +1099,7 @@
       "destination": "tests/test_schedule_store.lua",
       "source_sha256": "43056129e0583c1978a8b4838605d7fb1bc16db517bc63f82ed00ff4fc942b97",
       "changes": "adapted; review destination against pinned source; TC-196 reordered rows save/reload",
-      "destination_sha256": "bbc2305d676de83fa7c4d00e800cfadd78b55376c7605d98df90dd0672c23c92"
+      "destination_sha256": "e9e531dac9e0468c30f7290a0dc8e2d43ceec7011b8e4eb9a189bb5448831ed0"
     },
     {
       "source": "packages/schoolbell/tests/test_schedule_store.py",
@@ -1274,7 +1274,7 @@
       "destination": "scripts/test-schoolbell-routes.js",
       "source_sha256": "44039356f5822154bf05e200d93c5e6bc0f5959e73dc452f49c401b96126e8ec",
       "changes": "adapted; review destination against pinned source; owner-requested UI and size-only journal policy (5.1.31, spec 1.77); confirmed system actions, resumable settings reset preserving media/journal, compact deletion UI (1.80); 5.1.41 startup priority and shared Actions column; TC-195 normative palette regression; insert and reorder bell rows (5.1.48)",
-      "destination_sha256": "5e52f6e2a4c8f6243f1f387ebc842a7cb7054d3169b88710038bddb562c825d5"
+      "destination_sha256": "88004a9e2f096c1749ca471c06c93d9ca67f2e14d177a6c5ace64f03a9e11686"
     },
     {
       "source": "scripts/test-schoolbell-row-preview.js",
@@ -1309,7 +1309,7 @@
       "destination": "scripts/test-site-demo.js",
       "source_sha256": "81de795087ec5a84b8e8567f3ff1cf614edbb1b7454e493350fc5ec4e9d64f2a",
       "changes": "adapted; review destination against pinned source; owner-requested UI and size-only journal policy (5.1.31, spec 1.77)",
-      "destination_sha256": "ddc5016b007cd2b823e6934387992614c8ff08e8acc7991d13c650883ac88392"
+      "destination_sha256": "b816d82ddb54a5582f3d1ef533bd8e48072087969a84a4b22d8dfe3e164a28b6"
     },
     {
       "source": "scripts/test-site-portable.js",

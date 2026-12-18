@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const root=path.resolve(__dirname,'..'),ui=process.env.SCHOOLBELL_UI_DIR || path.join(root,'ui/root/www/schoolbell-test');
 const clone=x=>JSON.parse(JSON.stringify(x));
-function fixture(storage={},initialRevision="r1",loadCodes=[]){
+function fixture(storage={},initialRevision="r1",loadCodes=[],seed){
  const all=[],ids=new Map(),listeners={},intervals=[],delays=[];
  class Element{
   constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.style={};this.events={};this.disabled=false;this._value='';this.textContent='';this.files=[];all.push(this);}
@@ -26,7 +26,7 @@ function fixture(storage={},initialRevision="r1",loadCodes=[]){
  get('session-panel').dataset.user='root';
  get('schedule-editor').dataset={load:'load',save:'save',preview:'preview',automatic:'auto',token:'test'};
  const document={hidden:false,getElementById:get,createElement:t=>new Element(t),addEventListener(){},querySelectorAll(s){return s==='.calendar-day'?all.filter(e=>!e.detached && (e.className||'').split(' ').includes('calendar-day')):[];}};
- let draft={mode:'annual',active_plan:'year-2026',fixed_schedule:'quiet',manual_media:'test',pre_media:'test',pre_minutes:2,schedules:[{id:'s',name:'Normal',color:1,rows:[{id:'r',time:'08:00',media:'test',enabled:true,pre:false}]}],plans:[{year:2026,schedule_ids:['s'],days:'A'+'.'.repeat(364)}]};
+ let draft=seed?clone(seed):{mode:'annual',active_plan:'year-2026',fixed_schedule:'quiet',manual_media:'test',pre_media:'test',pre_minutes:2,schedules:[{id:'s',name:'Normal',color:1,rows:[{id:'r',time:'08:00',media:'test',enabled:true,pre:false}]}],plans:[{year:2026,schedule_ids:['s'],days:'A'+'.'.repeat(364)}]};
  const x={get,window,confirms:0,confirm:true,confirmMessages:[],saves:[],posts:[],previews:[],rev:initialRevision,data:draft,active:{state:'disabled',enabled:false},clock:0};
  const fetch=async(url,options={})=>{
   const post=options.method==='POST',body=post?Object.fromEntries(options.body):{};let value;
@@ -51,6 +51,49 @@ function fixture(storage={},initialRevision="r1",loadCodes=[]){
  const baseline=Array.from(spec.matchAll(/\| (\d+) \| `([a-z]+)` \| `(#[0-9A-F]{6})` \|/g),m=>({id:Number(m[1]),name:m[2],hex:m[3].toLowerCase()}));
  assert.equal(baseline.length,16);
  const palette=fixture();await palette.tick();
+ // TC-207: the open calendar is independent of the saved source of bells.
+ {
+  const plans=['a','b'].map((id,i)=>({id,name:id.toUpperCase(),start:'2026-01-0'+(i+1),end:'2026-01-0'+(i+1),schedule_ids:['s'],days:'A'}));
+  const open=async data=>{
+   const page=fixture({},'r1',[],data);await page.tick();
+   assert(page.window.schoolbellEditor.snapshot().loaded);
+   return page;
+  };
+  let page=await open({...palette.data,plans,active_plan:'a'});
+  const change=async(id,value)=>{
+   const el=page.get(id);assert(!el.disabled,id);
+   if(id!=='work-mode')assert(el.options.some(o=>o.value===value),value); // Mode options are static HTML.
+   el.value=value;await el.fire('change');
+  };
+  const verify=mode=>{
+   assert.equal(page.get('active-plan').value,'b');
+   assert.equal(page.get('fixed-schedule').value,'s');
+   assert.equal(page.get('work-mode').value,mode);
+   assert.equal(page.get('annual-choice').hidden,mode!=='annual');
+   assert.equal(page.get('fixed-choice').hidden,mode!=='fixed');
+  };
+  const saveAndReopen=async(mode,name)=>{
+   verify(mode);
+   await page.get('workflow-save').click();await page.tick();
+   assert.equal(page.saves.length,1);assert.equal(page.posts.length,0);
+   const saved=JSON.parse(page.saves[0].draft);
+   assert.equal(saved.active_plan,'b');assert.equal(saved.fixed_schedule,'s');assert.equal(saved.mode,mode);
+   assert.equal(saved.plans.find(p=>p.id==='a').name,name);
+   assert.deepStrictEqual(saved.plans.find(p=>p.id==='b'),plans[1]);
+   page=await open(saved);verify(mode);assert(!page.window.schoolbellEditor.snapshot().dirty);
+  };
+  await change('active-plan','b');
+  await change('work-mode','fixed');await change('fixed-schedule','s');
+  await change('work-mode','annual');await saveAndReopen('annual','A');
+  await change('calendar-plan','b');await change('calendar-plan','a');
+  assert.equal(page.get('plan-name').value,'A');
+  page.get('plan-name').value='Edited A';await page.get('plan-name').fire('input');
+  await page.get('plan-apply').click();await saveAndReopen('annual','Edited A');
+  await change('work-mode','fixed');await saveAndReopen('fixed','Edited A');
+  await change('work-mode','annual');await saveAndReopen('annual','Edited A');
+  console.log('PASS TC-207: edit A, retain B and fixed schedule across saves, new pages and mode changes without activation');
+ }
+
  for(const c of baseline){
   const buttons=palette.get('schedule-colors').children;assert.equal(buttons.length,16);
   const button=buttons[c.id-1];assert.equal(button.textContent,c.id);assert.equal(button.style.background,c.hex);assert(button.title.includes('('+c.name+')'));
@@ -92,6 +135,58 @@ function fixture(storage={},initialRevision="r1",loadCodes=[]){
  assert.equal(b.get('schedule-name').value,'Keep after busy');assert.equal(b.saves.length,0);
  console.log('PASS draft recovery: bounded busy GET retry, explicit retry, storage failure, session loss, concurrent edits, no POST');
 
+ // TC-208: the saved editor and the confirmed worker snapshot can differ.
+ {
+  const b=JSON.parse(fs.readFileSync(path.join(root,'tests/selected-plan.json'),'utf8'));
+  const page=fixture({},'revB',[],b),other=fixture({},'revA',[],{...b,active_plan:'a'});
+  await page.tick();await other.tick();
+  const badge=()=>page.get('quick-automatic-status').textContent;
+  page.active={ok:true,mode:'annual',state:'disabled',enabled:false,revision:'revA',generation:3,context:{plan:'A',plan_id:'a',day:'scheduled'}};
+  await page.poll();
+  assert.equal(badge(),'Выключены · A');
+  assert(page.get('workflow-difference').textContent.includes('отличается от остановленной копии'));
+  page.confirm=false;await page.get('quick-automatic').click();await page.tick();
+  assert(page.confirmMessages[0].includes('план? A') && !page.posts.length);
+  page.confirm=true;page.commandGeneration=4;
+  await page.get('quick-automatic').click();await page.tick();
+  assert.deepStrictEqual({...page.posts[0]},{action:'resume',revision:'revA',generation:'3'});
+  page.active={...page.active,enabled:true,state:'running',generation:4};await page.poll();
+  assert.equal(badge(),'Работают · A');
+  page.commandGeneration=5;await page.get('automatic-enable').click();await page.tick();
+  assert(page.confirmMessages[page.confirmMessages.length-1].includes('Календарный план · B'));
+  assert.deepStrictEqual({...page.posts[1]},{action:'apply',revision:'revB',token:'test'});
+  page.active={...page.active,generation:5,revision:'revB',context:{plan:'B',plan_id:'b',day:'outside'}};
+  await page.poll();assert.equal(badge(),'Работают · B · Вне дат плана');
+  page.active.context={plan:'B',plan_id:'b',day:'scheduled',schedule:'Day'};
+  await page.poll();assert.equal(badge(),'Работают · B · Day');
+  page.clock+=15000;page.window.dispatchEvent({type:'schoolbell-editor-state'});
+  assert.equal(badge(),'Нет свежих данных');
+  other.rev='revB';other.data=b;
+  await other.get('automatic-enable').click();await other.tick();
+  assert(!other.posts.length && !other.confirms && other.get('automatic-status').textContent.includes('другом окне'));
+  console.log('PASS TC-208 header, cancel, resume A, apply B, day change, expiry and stale tab');
+ }
+ // TC-209: don't auto-select the first entry in a legacy calendar.
+ for(const hasYear of [false,true]){
+  const old=clone(fixture().data);delete old.active_plan;
+  if(hasYear)delete old.mode;else old.plans=[];
+  const page=fixture({},'legacy',[],old);await page.tick();
+  const select=page.get('active-plan');
+  assert(page.window.schoolbellEditor.snapshot().needsPlan && !page.get('annual-choice').hidden);
+  assert.equal(select.value,'');assert.equal(select.options[0].textContent,'Выберите план');
+  assert.equal(select.options.length,hasYear?2:1);
+  assert(page.get('automatic-enable').disabled && !page.saves.length && !page.posts.length);
+  if(hasYear){
+   select.value='year-2026';await select.fire('change');
+   assert(page.get('automatic-enable').disabled);
+   await page.get('workflow-save').click();await page.tick();
+   assert.equal(page.data.active_plan,'year-2026');
+   assert.equal(page.data.plans[0].days,old.plans[0].days);
+   assert.equal(page.data.schedules[0].id,'s');
+   assert(!page.get('automatic-enable').disabled && !page.posts.length);
+  }
+ }
+ console.log('PASS TC-209 empty and legacy calendars require explicit selection without implicit activation');
  let h=fixture();await h.tick();
  assert(h.get('quick-automatic').disabled);assert.equal(h.get('quick-automatic-status').dataset.tone,'danger');
  h.active={ok:true,state:'disabled',enabled:false,generation:1,revision:'applied',mode:'fixed'};await h.poll();assert.equal(h.get('quick-automatic').dataset.icon,'▶');h.active.mode='annual';await h.poll();assert.equal(h.get('quick-automatic').dataset.icon,'▶');

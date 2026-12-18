@@ -68,7 +68,24 @@ async function api(name,data){return (await context.window.fetch('./demo-api/'+n
  const rangeRaw=fs.readFileSync('tests/range-plan.json','utf8');const rangeDates=['2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04'];
  const results=[];for(const date of rangeDates)results.push(await api('preview',{date,draft:rangeRaw}));
  assert.equal(results[1].events.length,0);assert.equal(results[2].events.length,2);assert.equal(results[3].events.length,0);assert.equal(results[4].events.length,0);
- if(process.env.SCHOOLBELL_LUA){const cp=require('child_process');const lua=cp.execFileSync(process.env.SCHOOLBELL_LUA,['tests/range-preview.lua','tests/range-plan.json',...rangeDates],{encoding:'utf8'}).trim().split('\n').map(JSON.parse);for(let i=0;i<results.length;i++)assert.deepStrictEqual(results[i],lua[i]);console.log('PASS exact Pages/Lua preview parity for range edges, gaps and cross-midnight pre-bell');}
+ // TC-207: the same named plans and dates as the second-by-second worker test.
+ const selectedRaw=fs.readFileSync('tests/selected-plan.json','utf8');
+ const dates=rangeDates.slice(1);
+ const selected=[];
+ for(const date of dates)selected.push(await api('preview',{date,draft:selectedRaw}));
+ const main=['00:03','08:30'];
+ assert.deepStrictEqual(selected.map(p=>p.events.map(e=>e.time)),[[],[...main,'23:58'],main,[],main,[]]);
+ assert.equal(selected[1].events[2].origin_date,'2027-01-01');
+ if(process.env.SCHOOLBELL_LUA){
+  function compare(file,days,previews){
+   const lines=require('child_process').execFileSync(process.env.SCHOOLBELL_LUA,
+    ['tests/range-preview.lua',file,...days],{encoding:'utf8'});
+   assert.deepStrictEqual(previews,lines.trim().split('\n').map(JSON.parse));
+  }
+  compare('tests/range-plan.json',rangeDates,results);
+  compare('tests/selected-plan.json',dates,selected);
+  console.log('PASS TC-207 exact Pages/Lua preview parity for range edges, gaps and cross-midnight pre-bell');
+ }
  const bad=JSON.parse(rangeRaw);bad.plans[1].start='2026-12-31';assert.equal((await api('preview',{date:'2027-01-01',draft:JSON.stringify(bad)})).code,'invalid');
  bad.plans=JSON.parse(rangeRaw).plans;bad.schedules[0].rows[0].media='user1';assert.equal((await api('preview',{date:'2027-01-01',draft:JSON.stringify(bad)})).code,'invalid');
  const afterResize=await api('journal',{action:'resize',kib:16,expected:32,confirmed:'false'});
@@ -113,5 +130,44 @@ async function api(name,data){return (await context.window.fetch('./demo-api/'+n
  await api('simulator',{command:'configure',speed:60,audio:'ready',internet:'available',ntp:'waiting'});let before=(await api('clock')).epoch;demoNow+=1000;assert.equal((await api('clock')).epoch,before+60);demoNow+=11000;assert.equal((await api('simulator')).sim.speed,0);
  const beforeReload=await api('metrics');vm.runInNewContext(fs.readFileSync('site/demo.js','utf8'),context);assert(!(await api('automatic')).enabled);assert.equal((await api('simulator')).sim.speed,0);assert.deepEqual((await api('metrics')).days,beforeReload.days);
  console.log('PASS simulator: fixed/annual pre and main bells, journal timestamps, metrics, rollback dedup, hot audio replacement, network independence, reboot, bounds and suspended clock');
+ // TC-208: two independent Pages scripts share only the persisted demo data.
+ {
+  const tab={...context,window:{}};
+  for(const file of ['ui/root/www/schoolbell-test/ranges.js','site/demo.js'])
+   vm.runInNewContext(fs.readFileSync(file,'utf8'),tab);
+  const second=async(name,data)=>(await tab.window.fetch('./demo-api/'+name,
+   data?{method:'POST',body:new URLSearchParams(data)}:undefined)).json();
+  const data=JSON.parse(selectedRaw);
+  data.schedules.push(...(await api('load')).data.schedules);
+  data.active_plan='a';
+  assert((await api('simulator',{command:'time',local:'2026-12-30T23:59'})).ok);
+  const a=await api('save',{revision:(await api('load')).revision,draft:JSON.stringify(data)});
+  assert(a.ok,JSON.stringify(a));
+  const prepared=await api('automatic',{action:'apply',revision:a.revision});
+  const resume=v=>({action:'resume',revision:v.revision,generation:String(v.generation)});
+  assert((await api('clock-trust',resume(prepared))).ok);
+  await api('automatic',{enabled:'false'});
+  const stopped=await second('automatic'),old=await second('load');
+  assert(!stopped.enabled && stopped.context.plan_id==='a');
+  data.active_plan='b';
+  const b=await api('save',{revision:a.revision,draft:JSON.stringify(data)});assert(b.ok);
+  assert((await api('clock-trust',resume(stopped))).ok);
+  const activeA=await api('automatic');
+  assert(activeA.enabled && activeA.context.plan_id==='a' && activeA.context.day==='scheduled');
+  const activeB=await api('automatic',{action:'apply',revision:b.revision});
+  assert(activeB.enabled && activeB.context.plan_id==='b' && activeB.context.day==='outside');
+  assert.equal((await second('automatic',{action:'apply',revision:old.revision})).code,'draft_conflict');
+  assert.equal((await second('save',{revision:old.revision,draft:JSON.stringify(old.data)})).code,'conflict');
+  assert((await api('simulator',{command:'step',seconds:60})).ok);
+  const next=await second('automatic');
+  assert(next.enabled && next.revision===b.revision && next.generation===activeB.generation);
+  assert(next.context.plan_id==='b' && next.context.day==='scheduled');
+  const off=await api('automatic',{enabled:'false'});
+  assert.equal((await second('clock-trust',resume(stopped))).code,'active_conflict');
+  const final=await api('automatic');
+  assert(!final.enabled && final.revision===b.revision && final.generation===off.generation);
+  assert.equal((await api('load')).data.active_plan,'b');
+  console.log('PASS TC-208 Pages: two contexts, stopped A, saved B, resume, apply, midnight, stale apply/save/resume');
+ }
  console.log('PASS demo: local persistence, CAS, midnight/quiet-day preview, mock zone, bounded journal, blocked remote API');
 })().catch(e=>{console.error(e);process.exitCode=1;});

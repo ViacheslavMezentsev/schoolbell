@@ -17,6 +17,29 @@ local function fs()
  return x
 end
 test("valid schema matches calendar",function() assert(S.validate(sample)) end)
+test("TC-207 saved B and fixed schedule survive changes to A and mode switches",function()
+ local f=fs()
+ local d=C.decode(sample)
+ d.mode='annual';d.fixed_schedule='work';d.active_plan='b'
+ d.plans=C.decode('[{"id":"a","name":"A","start":"2026-01-01","end":"2026-01-01","schedule_ids":["work"],"days":"A"},{"id":"b","name":"B","start":"2026-01-02","end":"2026-01-02","schedule_ids":["work"],"days":"A"}]')
+ local revision='empty'
+ local function roundtrip(mode,name)
+  d.mode=mode;d.plans[1].name=name
+  local saved=S.save(f,C.encode(d),revision)
+  assert(saved.ok and saved.revision~=revision)
+  local loaded=S.load(f)
+  assert(loaded.ok and loaded.revision==saved.revision)
+  d=loaded.data;revision=loaded.revision
+  assert(d.mode==mode and d.active_plan=='b' and d.fixed_schedule=='work')
+  assert(d.plans[1].id=='a' and d.plans[1].name==name and d.plans[2].name=='B')
+  assert(not f.disk['automatic.json'])
+ end
+ roundtrip('annual','A')
+ roundtrip('annual','Edited A')
+ roundtrip('fixed','Edited A')
+ roundtrip('annual','Edited A')
+end)
+
 test("empty arrays remain arrays",function()
  local f=fs(); local a=S.load(f);assert(a.revision=="empty" and J.kind(a.data.schedules)=="array")
  assert(S.save(f,C.encode(a.data),"empty").ok)

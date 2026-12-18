@@ -1,0 +1,14 @@
+{
+  "mode": "annual", "active_plan": "b", "fixed_schedule": "day",
+  "pre_minutes": 5, "pre_media": "test", "manual_media": "test",
+  "schedules": [
+    {"id": "day", "name": "Day", "rows": [
+      {"id": "early", "time": "00:03", "media": "0", "enabled": true, "pre": true},
+      {"id": "lesson", "time": "08:30", "media": "1", "enabled": true, "pre": false}
+    ]}
+  ],
+  "plans": [
+    {"id": "a", "name": "A", "start": "2026-12-30", "end": "2026-12-30", "schedule_ids": ["day"], "days": "A"},
+    {"id": "b", "name": "B", "start": "2026-12-31", "end": "2027-01-03", "schedule_ids": ["day"], "days": "AA.A"}
+  ]
+}

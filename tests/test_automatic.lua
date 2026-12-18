@@ -151,6 +151,92 @@ test('save cannot remove retained fixed schedule',function()
  data.fixed_schedule='quiet';data.schedules=C.decode('[]')
  assert(S.save(fs,C.encode(data),saved.revision).code=='schedule_in_use')
 end)
+test('TC-208 resume stopped A, explicitly apply B, reject delayed commands from A',function()
+ local previous=files;files={}
+ local f=assert(io.open('tests/selected-plan.json','rb'))
+ local data=C.decode(f:read('*a'));f:close()
+ local dateA,dateB='2026-12-30','2026-12-31'
+ local clock={now=os.time{year=2026,month=12,day=30,hour=0},date=dateA,boot='boot',zone=os.getenv('TZ')}
+ data.active_plan='a'
+ local a=S.save(fs,C.encode(data),'empty');assert(a.ok)
+ local initial=Store.change(fs,'apply',a.revision,clock)
+ Store.resume(fs,a.revision,initial.generation,clock,function()return true end)
+ local stopped=Store.change(fs,false,nil,clock)
+ assert(not stopped.enabled and stopped.plan.active_plan=='a')
+ local other=S.load(fs)
+ data.active_plan='b'
+ local b=S.save(fs,C.encode(data),a.revision);assert(b.ok and b.revision~=other.revision)
+ local resumed=Store.resume(fs,stopped.revision,stopped.generation,clock,function(plan)return plan.active_plan=='a' end)
+ assert(resumed.enabled and resumed.revision==a.revision and S.load(fs).revision==b.revision)
+ assert(#assert(A.events(resumed.plan,dateA))==2 and #assert(A.events(resumed.plan,dateB))==0)
+ local applied=Store.change(fs,'apply',b.revision,clock)
+ assert(applied.enabled and applied.plan.active_plan=='b' and applied.revision==b.revision)
+ assert(#assert(A.events(applied.plan,dateA))==0 and #assert(A.events(applied.plan,dateB))==3)
+ local before=files[Store.name]
+ local ok,err=pcall(Store.change,fs,'apply',other.revision,clock)
+ assert(not ok and tostring(err):find('draft_conflict') and files[Store.name]==before)
+ local off=Store.change(fs,false,nil,clock)
+ ok,err=pcall(Store.resume,fs,stopped.revision,stopped.generation,clock,function()return true end)
+ assert(not ok and tostring(err):find('active_conflict'))
+ local latest=Store.decode(files[Store.name])
+ assert(not latest.enabled and latest.generation==off.generation and latest.revision==b.revision)
+ assert(S.load(fs).revision==b.revision)
+ files=previous
+end)
+test('TC-209 missing selection, legacy resume, rename, release and remove references',function()
+ local previous=files;files={}
+ local f=assert(io.open('tests/selected-plan.json','rb'))
+ local data=C.decode(f:read('*a'));f:close()
+ local plans=data.plans
+ data.plans=C.decode('[]');data.active_plan=nil
+ local empty=S.save(fs,C.encode(data),'empty');assert(empty.ok)
+ local function reject_apply(revision)
+  local before=files[Store.name]
+  local ok,err=pcall(Store.change,fs,'apply',revision,env)
+  assert(not ok and tostring(err):find('select_plan') and files[Store.name]==before)
+  assert(S.load(fs).revision==revision)
+ end
+ reject_apply(empty.revision)
+ data.plans=plans
+ local old=S.save(fs,C.encode(data),empty.revision);assert(old.ok)
+ local stopped={enabled=false,generation=3,watermark=0,zone='UTC',plan=data,revision=old.revision}
+ local snapshot=C.encode({data=stopped,checksum=C.sha(C.encode(stopped))})
+ files[Store.name]=snapshot
+ reject_apply(old.revision)
+ local function reject_resume()
+  local ok,err=pcall(Store.resume,fs,old.revision,3,env,function()error('unexpected admission')end)
+  assert(not ok and tostring(err):find('select_plan') and files[Store.name]==snapshot)
+ end
+ reject_resume()
+ local before=files['current.json']
+ data.active_plan='missing'
+ local invalid=S.save(fs,C.encode(data),old.revision)
+ assert(not invalid.ok and invalid.detail.code=='plan_reference' and files['current.json']==before)
+ -- Even a checksum-valid checkpoint with a dangling ID must not replace the worker.
+ local checksum=C.sha(C.encode(data))
+ files['current.json']=C.encode({data=data,checksum=checksum})
+ local corrupt=files['current.json']
+ assert(S.load(fs).code=='recovery_required' and not pcall(Store.change,fs,'apply',checksum,env))
+ assert(files[Store.name]==snapshot and files['current.json']==corrupt)
+ files['current.json']=before
+ data.active_plan='b'
+ local b=S.save(fs,C.encode(data),old.revision);assert(b.ok)
+ reject_resume()
+ data.plans[2].name='Renamed B'
+ b=S.save(fs,C.encode(data),b.revision);assert(b.ok)
+ local selected=S.load(fs).data
+ assert(selected.active_plan=='b' and S.selected_plan(selected).name=='Renamed B')
+ local applied=Store.change(fs,'apply',b.revision,env)
+ assert(not applied.enabled and applied.plan.active_plan=='b')
+ data.active_plan='a'
+ local a=S.save(fs,C.encode(data),b.revision);assert(a.ok)
+ table.remove(data.plans,2)
+ assert(S.save(fs,C.encode(data),a.revision).code=='plan_in_use' and S.load(fs).revision==a.revision)
+ assert(Store.change(fs,'apply',a.revision,env).plan.active_plan=='a')
+ assert(S.save(fs,C.encode(data),a.revision).ok)
+ assert(C.encode(S.load(fs).data)==C.encode(data) and not Store.decode(files[Store.name]).enabled)
+ files=previous
+end)
 test('corruption refuses recovery/activation',function()files['automatic.json']='broken';assert(not pcall(Store.change,fs,true,draft.revision,env))end)
 local method,length,security,status='POST','2000',0,nil
 package.loaded['luci.http']={getenv=function(k)if k=='REQUEST_METHOD'then return method elseif k=='CONTENT_LENGTH'then return length else return 'application/x-www-form-urlencoded'end end,status=function(s)status=s end,formvalue=function()error('unexpected parse')end}
