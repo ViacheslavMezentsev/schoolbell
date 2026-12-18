@@ -22,6 +22,20 @@ vm.runInNewContext(fs.readFileSync(path.join(root,'ui/root/www/schoolbell-test/d
 const eventRows=()=>get('journal-rows').children.filter(r=>r.className!=='journal-day');
 (async()=>{
  for(const hidden of [true,false]){get('draft-actions').hidden=hidden;for(const tab of tabs){await tab.click();assert.equal(get('draft-actions').hidden,hidden,'tab navigation must preserve editor-owned action visibility');}}
+ // TC-197: keep partial tabs and the focus outline visible in either direction.
+ const strip={scrollLeft:0,scrollWidth:360,clientWidth:200,getBoundingClientRect:()=>({left:10,right:210})};
+ tabs.forEach((tab,i)=>{
+  tab.parentElement=strip;
+  tab.getBoundingClientRect=()=>({left:16+110*i-strip.scrollLeft,right:116+110*i-strip.scrollLeft});
+ });
+ await tabs[0].click();assert.equal(strip.scrollLeft,0);
+ tabs[0].events.keydown({key:'ArrowRight',preventDefault(){}});
+ assert.equal(strip.scrollLeft,22);
+ tabs[1].events.keydown({key:'End',preventDefault(){}});
+ assert.equal(strip.scrollLeft,132);
+ tabs[2].events.keydown({key:'Home',preventDefault(){}});
+ assert.equal(strip.scrollLeft,0);
+ console.log('PASS TC-197: tab strip reveals both edges including focus outline');
  let ready;win.schoolbellInitialReady=new Promise(resolve=>{ready=resolve;});
  const initial=get('journal-reload').click();assert.equal(calls,0);ready();await initial;assert.equal(calls,1);
  assert.equal(eventRows().length,20);

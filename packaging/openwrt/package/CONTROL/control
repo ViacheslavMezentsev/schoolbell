@@ -1,5 +1,5 @@
 Package: modbus-schoolbell
-Version: 5.1.130
+Version: 5.1.131
 Architecture: all
 Section: sound
 Priority: optional

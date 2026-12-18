@@ -71,7 +71,12 @@ html[data-theme="dark"] .automatic-badge[data-tone="success"]{background:#143b27
 .plan-workflow{margin:8px 0 0;padding:14px 18px;border-radius:12px}
 .plan-workflow summary{font-size:14px;font-weight:400}
 #workflow-draft{font-weight:600}
-.page-tabs{margin:16px 0 12px}
+/* Keep the 3px focus ring and its 3px offset inside the scrolling strip. */
+.page-tabs{margin:10px -6px 6px;padding:6px}
+#backup-file{box-sizing:border-box;min-width:0;max-width:100%;width:100%}
+#backup-panel .backup-actions{gap:8px;margin:12px 0;align-items:stretch}
+#backup-panel .backup-actions button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:580px){#backup-panel .backup-actions button{width:100%}}
 @media(max-width:580px){.header-status-row{flex-wrap:wrap}.header-status-row #quick-status{flex-basis:100%}.header-status-row #problem-open{margin-left:auto}}
 
 #journal-warnings,#journal-errors{font-weight:700}
@@ -133,7 +138,7 @@ input.schedule-switch:checked{background:var(--accent);border-color:var(--accent
 /* Shared monochrome icon buttons: add, copy and move. */
 .media-actions button.row-edit,.schedule-table .row-actions button.row-edit,.schedule-tools .schedule-icon:not(.icon-delete){font-size:32px;font-weight:700;line-height:1}
 
-.row-tools{gap:30px}.editor-toolbar .icon-action,.journal-actions .icon-action,.volume-controls .icon-action,.schedule-pages .icon-action{width:48px;min-width:48px;height:48px;padding:0;font-size:32px;font-weight:700;line-height:1}.editor-toolbar .icon-action.icon-delete{font-size:28px;color:var(--danger)}
+.row-tools{gap:30px}.editor-toolbar .icon-action,.journal-actions .icon-action,.volume-controls .icon-action,.schedule-pages .icon-action,.test-path .icon-action{width:48px;min-width:48px;height:48px;padding:0;font-size:32px;font-weight:700;line-height:1}.editor-toolbar .icon-action.icon-delete{font-size:28px;color:var(--danger)}
 
 .media-actions{grid-template-columns:48px 14px 48px 48px 14px 48px}.media-actions .row-edit{grid-column:1}.media-actions .media-browser{grid-column:3}.media-actions .media-device{grid-column:4}.media-actions .icon-delete{grid-column:6}
 
@@ -141,7 +146,7 @@ input.schedule-switch:checked{background:var(--accent);border-color:var(--accent
 
 .media-tools{gap:8px}
 
-.editor-toolbar .icon-action.audio-action{font-size:24px}
+.editor-toolbar .icon-action.audio-action,.test-path .icon-action.audio-action{font-size:24px}
 
 .device-labels{height:1.6em;line-height:1.6;margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}.device-labels span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#device-ip{text-align:right;max-width:180px}
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Schoolbell 5.1.131 — unreleased
+
+- Arrow navigation keeps the selected tab and its focus ring in view. On narrow screens the backup file picker fits inside its card and wrapped buttons have space between them. Manual sound check buttons now match the audio controls in the table. These changes also apply to the Pages demo.
+
 ## Schoolbell 5.1.130 — unreleased
 
 - The collapsed bell settings now show “Quiet day” after a settings reset. The Pages demo shows the same summary when Quiet day is selected.

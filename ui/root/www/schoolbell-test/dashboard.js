@@ -2,10 +2,21 @@
   'use strict';
   var root=document.getElementById('schedule-editor'),panel=document.getElementById('duty-panel');
   var tabs=Array.from(document.querySelectorAll('[data-tab]'));
+  // Scroll only the tab strip; opening a panel must not move the page vertically.
+  function revealTab(button) {
+    var strip=button && button.parentElement;
+    if(!strip || strip.scrollWidth<=strip.clientWidth)return;
+    var bounds=strip.getBoundingClientRect(),tab=button.getBoundingClientRect();
+    var left=tab.left-bounds.left-6,right=tab.right-bounds.right+6;
+    if(left<0)strip.scrollLeft+=Math.floor(left);
+    else if(right>0)strip.scrollLeft+=Math.ceil(right);
+  }
+  window.addEventListener('resize',function(){revealTab(tabs.find(function(b){return b.tabIndex===0;}));});
   function selectTab(name) {
     tabs.forEach(function(b){var active=b.dataset.tab===name;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});
     document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.dataset.panel!==name;});
     root.hidden=name==='help' || name==='sound' || name==='media' || name==='journal' || name==='feedback';
+    revealTab(tabs.find(function(b){return b.dataset.tab===name;}));
     if(name==='journal')loadJournal();
     if(name==='sound'){if(!zoneState)loadZones();readLimit();}
     try{sessionStorage.setItem('schoolbell-tab',name);}catch(_){}
